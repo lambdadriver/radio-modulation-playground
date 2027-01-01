@@ -1,0 +1,175 @@
+<header class="bar"><div class="ticker noprint" id="lastLine"><b>Radio Modulation Playground v<span class="appver"></span></b> · Offline · <span id="tickState">Playing</span></div><div class="wrap">
+  <button class="ghost" id="btnHome" title="Playground" aria-label="Playground">&#9776;</button>
+  <h1 id="title">Radio Modulation Playground</h1>
+  <button class="ghost headerAbout" id="btnAboutHeader">About</button>
+  <button id="btnTheme" title="Switch theme" aria-label="Switch theme">&#9790;</button>
+</div></header>
+
+<main id="app">
+  <div class="navrow wrap">
+    <nav class="tabs noprint" role="tablist" id="mainTabs" aria-label="Views">
+      <button role="tab" data-view="play" aria-selected="true" aria-controls="viewPlay">Playground</button>
+      <button role="tab" data-view="help" aria-selected="false" aria-controls="viewHelp">Help</button>
+    </nav>
+    <div class="navActions" id="navActions">
+      <button id="btnReset" class="ghost">Reset controls</button>
+      <button id="btnPlay" class="primary" aria-pressed="false">&#10074;&#10074; Pause</button>
+    </div>
+  </div>
+
+  <section id="viewPlay" class="wrap">
+    <div class="layout">
+      <section class="card area-controls" aria-label="Controls">
+        <h2>1. Carrier frequency</h2>
+        <div class="freqReadout"><output id="freqDisplay" for="freq">155</output><span>MHz</span></div>
+        <label for="freq" class="sr">Carrier frequency</label>
+        <input type="range" id="freq" min="0" max="100000" step="1" value="0">
+        <div class="scale"><span>30 MHz</span><span>100</span><span>300</span><span>1 GHz</span></div>
+        <p class="hint">Log scale. <span id="scaleReadout"></span></p>
+        <div class="presets" id="presets" role="group" aria-label="Frequency presets"></div>
+      </section>
+
+      <section class="card area-mod">
+        <h2>2. Modulation</h2>
+        <div class="mods" id="mods" role="group" aria-label="Modulation">
+          <button data-mode="FM" aria-pressed="true">FM<small>Analog</small></button>
+          <button data-mode="AM" aria-pressed="false">AM<small>Analog</small></button>
+          <button data-mode="C4FM" aria-pressed="false">C4FM<small>P25 Phase 1</small></button>
+          <button data-mode="CQPSK" aria-pressed="false">CQPSK<small>P25 Phase 1 LSM</small></button>
+          <button data-mode="P2" class="wide" aria-pressed="false">P25 Phase 2<small>H-DQPSK / H-CPM TDMA</small></button>
+          <button data-mode="CW" id="btnCW" class="wide cwButton hidden" aria-pressed="false">CW<small>Hidden mode unlocked</small></button>
+        </div>
+
+        <div id="analogControls">
+          <div class="control">
+            <div class="controlHead"><label for="depth" id="depthLabel">FM deviation</label><output id="depthOut" for="depth"></output></div>
+            <input type="range" id="depth" min="0" max="100" step="1" value="50">
+          </div>
+          <div class="control">
+            <div class="controlHead"><label for="tone">Audio tone</label><output id="toneOut" for="tone"></output></div>
+            <input type="range" id="tone" min="200" max="3000" step="50" value="1000">
+          </div>
+        </div>
+        <div id="digitalControls" class="digitalControls hidden">
+          <div id="p2Controls" class="hidden">
+            <div class="seg" role="group" aria-label="Phase 2 direction">
+              <button id="btnOut" data-dir="out" aria-pressed="true">Outbound<small>H-DQPSK</small></button>
+              <button id="btnIn" data-dir="in" aria-pressed="true">Inbound<small>H-CPM</small></button>
+            </div>
+          </div>
+          <button id="btnNewData" class="full">New random dibits</button>
+        </div>
+      </section>
+
+      <section class="card area-wave" id="waveCard">
+        <div class="cardHead">
+          <h2>Waveform <span class="chip" id="waveMode">FM</span></h2>
+          <div class="legend"><span class="keyMsg">Message</span><span class="keyCarrier">Modulated carrier</span></div>
+        </div>
+        <div class="scopeWrap">
+          <canvas id="wave" aria-label="Message signal and modulated carrier waveform" role="img"></canvas>
+          <div id="morseStrip" aria-hidden="true"></div>
+          <div id="tower" class="hidden" aria-label="Radio tower with blinking beacon" role="img">
+            <svg viewBox="0 0 64 100" aria-hidden="true">
+              <circle class="beaconGlow" cx="32" cy="10" r="9"/>
+              <circle class="beacon" cx="32" cy="10" r="4"/>
+              <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M32 15 L14 97 M32 15 L50 97 M26 40 H38 M22 60 H42 M17 81 H47 M26 40 L42 60 L18 80 L48 96 M38 40 L22 60 L46 81 L16 97 M32 15 V24 M10 97 H54"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <p class="hint">Display scaled for visibility: real RF is far too fast to draw. Higher frequency = more carrier cycles and faster motion. <span id="motionNote"></span></p>
+      </section>
+
+      <section class="card area-spec">
+        <div class="cardHead"><h2>Spectrum</h2><span class="chip" id="specChip">FFT</span></div>
+        <canvas id="spectrum" aria-label="Spectrum computed from waveform samples" role="img"></canvas>
+        <p class="hint" id="specNote">FFT of the stylized waveform. Horizontal axis: displayed cycles per screen, not actual RF bandwidth.</p>
+      </section>
+
+      <section class="card area-band">
+        <h2>Typical use at this frequency</h2>
+        <div class="allocation">
+          <strong id="bandName"></strong>
+          <div id="bandRange" class="bandRange"></div>
+          <p id="bandDetail"></p>
+        </div>
+        <p class="hint">Typical US use; check FCC/NTIA tables for specifics.</p>
+      </section>
+
+      <section class="card area-info" id="infoCard">
+        <div class="cardHead"><h2 id="infoTitle"></h2><span class="chip" id="infoTag"></span></div>
+        <p id="infoText"></p>
+        <div class="stats facts" id="infoFacts"></div>
+        <p class="hint" id="infoNote"></p>
+        <p class="compare">CQPSK (LSM) and C4FM are both P25 <b>Phase 1</b>. P25 <b>Phase 2</b> is a separate two-slot TDMA system using H-DQPSK outbound and H-CPM inbound.</p>
+      </section>
+    </div>
+
+    <details class="card" id="advCard">
+      <summary>Advanced</summary>
+      <label class="toggle"><input type="checkbox" id="optField"><span>Big-button field mode<span class="small">Gloves-friendly controls.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="optEnvelope" checked><span>Show envelope<span class="small">Dashed outline for AM, CQPSK and H-DQPSK.</span></span></label>
+      <div class="toggle" style="align-items:center"><label for="optNightColor" style="margin:0;font-size:16px;color:var(--text)">Night vision color</label><div class="seg" role="group" aria-label="Night vision color" id="nightColors"><button data-night-color="red" aria-pressed="true">Red</button><button data-night-color="green" aria-pressed="false">Green</button></div></div>
+      <div class="control">
+        <div class="controlHead"><label for="speed">Animation speed</label><output id="speedOut" for="speed">1×</output></div>
+        <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+      </div>
+      <div class="row" style="margin-top:10px"><button id="btnResetAdvanced" class="ghost">Reset controls</button><button id="btnAbout" class="ghost">About</button><button id="btnResetHidden" class="ghost">Reset hidden mode</button></div>
+    </details>
+  </section>
+
+  <section id="viewHelp" class="wrap hidden">
+    <div class="card">
+      <h2>Quick start</h2>
+      <ol class="fcl">
+        <li>Choose a carrier frequency by moving the slider or tapping a preset.</li>
+        <li>Pick FM, AM, C4FM, CQPSK or P25 Phase 2.</li>
+        <li>Pause whenever you want to study the picture. Controls still update the picture while paused.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Reading the pictures</h2>
+      <ul class="fcl">
+        <li><b>Carrier:</b> the radio wave that carries your message. Its frequency is the number of wave cycles each second.</li>
+        <li><b>Message:</b> the top trace. For FM and AM it is a single audio tone. For digital modes it is a random stream of symbols. Each symbol carries two bits (a dibit).</li>
+        <li><b>Modulated carrier:</b> the bottom trace. Modulation means changing the carrier so it carries the message.</li>
+        <li><b>Spectrum:</b> shows how the signal's energy is spread across frequencies. AM has a carrier and sidebands; more FM deviation creates more sidebands.</li>
+        <li><b>TDMA:</b> time-division multiple access. Two conversations take turns using the same radio channel.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>P25 at a glance</h2>
+      <div class="scroll"><table class="sum">
+        <thead><tr><th>Mode</th><th>System</th><th>Symbol rate</th><th>Data rate</th></tr></thead>
+        <tbody>
+          <tr><td>C4FM</td><td>Phase 1, 4-level FSK</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
+          <tr><td>CQPSK (LSM)</td><td>Phase 1, linear simulcast</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
+          <tr><td>H-DQPSK / H-CPM</td><td>Phase 2, 2-slot TDMA</td><td>6000 symbols/s</td><td>12 kbps total</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Display, themes and keyboard</h2>
+      <ul class="fcl">
+        <li>The display is scaled for visibility. Carrier cycles and animation speed increase with the logarithm of the selected frequency. These are teaching illustrations, not measurements or exact P25 pulse shapes.</li>
+        <li>The theme button cycles bright → dark → night vision → dark → bright. Choose red or green night vision under Advanced.</li>
+        <li>Use Tab to move between controls. Arrow keys adjust a focused slider. Space starts or pauses when focus is not on another control.</li>
+        <li>If your device requests reduced motion, the animation runs more slowly.</li>
+        <li>No sound plays and no radio signal is transmitted.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Band reference</h2>
+      <p class="small muted">Typical US use; check FCC/NTIA tables for specifics. Unlisted ranges are shown as “Other / mixed allocations”.</p>
+      <div class="scroll"><table class="sum" id="bandTable"></table></div>
+    </div>
+    <div class="row"><button id="btnHelpAbout">About</button></div>
+  </section>
+
+  <footer class="by noprint" id="credit">Radio Modulation Playground by lambdadriver · v<span class="appver"></span> · runs locally, data stays on this device</footer>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><div id="dlgBody"></div><div class="row" style="margin-top:14px;justify-content:flex-end" id="dlgBtns"></div></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>

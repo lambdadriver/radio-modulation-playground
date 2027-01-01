@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<!-- Radio Modulation Playground v1.0.0. GPL-3.0. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="lambdadriver">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="metaTheme" content="#0f1419">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Radio Modulation Playground</title>
+<style>
+/* Shell styles from ICS 214 Activity Log v4.18 (COMU Field Logs shared shell) */
+
+:root{
+  --bg:#f4f5f7;--panel:#fff;--text:#111;--muted:#5b6170;--line:#d4d7de;--accent:#0b5cad;--accent-text:#fff;
+  --danger:#b3261e;--ok:#1d7a3a;--input:#fff;--chip:#e8eef7;--focus:#ffb300;
+  --tap:48px;
+}
+html[data-theme="dark"]{
+  --bg:#0d0f12;--panel:#171a1f;--text:#e9e6df;--muted:#9aa0aa;--line:#2c313a;--accent:#c0392b;--accent-text:#fff;
+  --danger:#ff6b5e;--ok:#5fd18a;--input:#0f1215;--chip:#262a31;--focus:#ffb300;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:var(--tap);min-width:var(--tap);padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button.danger{color:var(--danger);border-color:var(--danger)}
+button.ghost{background:transparent;border-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+input,select,textarea{min-height:var(--tap);width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input)}
+textarea{resize:vertical;min-height:72px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+header.bar{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header.bar .wrap{display:flex;gap:8px;align-items:center;padding:8px 12px}
+header.bar h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;max-width:1100px;margin:0 auto}
+nav.tabs button{flex:0 0 auto}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.hidden{display:none!important}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.loglist .item{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel)}
+.loglist .item .info{flex:1;min-width:0;cursor:pointer}
+.loglist .item .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa{position:sticky;top:var(--hdr,64px);z-index:10}
+.qa .times{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:end}
+.qa .times>div{min-width:0}
+.qa .nowbtn{background:var(--ok);color:#fff;border-color:var(--ok);min-width:90px;font-size:18px}
+html[data-theme="dark"] .qa .nowbtn{color:#000}
+.qa .addrow{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.qa .addrow textarea{flex:1;min-height:var(--tap)}
+.qa .addrow button{min-width:96px;font-size:18px}
+.entries .e{display:grid;grid-template-columns:96px 1fr auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);align-items:start}
+.entries .e .dt{font-variant-numeric:tabular-nums;font-weight:700}
+.entries .e .dt small{display:block;font-weight:400;color:var(--muted)}
+.entries .e .txt{white-space:pre-wrap;word-break:break-word}
+.entries .e .acts{display:flex;gap:4px}
+.entries .e .acts button{padding:0 10px}
+table.res{width:100%;border-collapse:collapse}
+table.res td,table.res th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:middle}
+table.res input{min-height:40px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);max-width:560px;width:92vw;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--chip);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+table.sum{width:100%;border-collapse:collapse;font-size:14px}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.sum td.n,table.sum th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.sum th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+table.sum tbody tr.click{cursor:pointer}
+.scroll{overflow-x:auto}
+footer.by{text-align:center;color:var(--muted);font-size:12px;padding:16px 0 28px}
+.warn{background:#fff3cd;color:#5c4400;border:1px solid #e0c060;border-radius:10px;padding:10px;margin-bottom:12px}
+@media (max-width:600px){
+  .qa .times{grid-template-columns:minmax(0,1fr) 84px 80px}
+  .qa .times input{min-width:0;padding:10px 8px}
+  .qa .nowbtn{min-width:0;padding:0 6px}
+  .entries .e{grid-template-columns:72px 1fr}
+  .entries .e .acts{grid-column:1 / -1;justify-content:flex-end}
+  .stats b{font-size:22px}
+  header.bar h1{font-size:16px}
+}
+
+
+/* ---------- My Info ---------- */
+.mi-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0}
+.mi-dl dt{color:var(--muted);font-size:13px;font-weight:600}
+.mi-dl dd{margin:0;white-space:pre-wrap;word-break:break-word;font-weight:600}
+.mi-empty{color:var(--muted);font-style:italic}
+.mi-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+@media (max-width:600px){.mi-dl{grid-template-columns:1fr}.mi-dl dd{margin-bottom:6px}}
+.tzb{display:inline-block;font-size:11px;font-weight:800;padding:0 5px;border-radius:5px;border:1.5px solid currentColor;margin-left:5px;vertical-align:1px;color:var(--accent)}
+.tzb.hidden{display:none!important}
+.lastline{margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
+.lastline b{color:var(--text)}
+.endrow{display:flex;justify-content:flex-end;margin-top:6px}
+.endrow button{min-height:40px;font-size:14px}
+html.field .endrow button{min-height:56px;font-size:17px}
+#aboutBody{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+#aboutBody li{margin:3px 0}
+/* ---------- FIELD MODE: gloves-friendly ---------- */
+html.field{--tap:64px}
+html.field body{font-size:19px}
+html.field label{font-size:15px}
+html.field button{font-size:18px;border-width:2px}
+html.field .qa .nowbtn{min-width:120px;font-size:24px}
+html.field .qa .addrow button{min-width:130px;font-size:24px}
+html.field .qa .times{grid-template-columns:minmax(0,1fr) 130px auto}
+html.field .qa .addrow textarea{min-height:96px;font-size:20px}
+html.field input,html.field select,html.field textarea{font-size:19px}
+html.field input[type="checkbox"]{width:30px!important;height:30px!important;min-height:30px!important}
+html.field .entries .e .acts button{min-width:64px;padding:0 14px}
+html.field nav.tabs button{font-size:17px}
+@media (max-width:600px){
+  html.field .qa .times{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html.field .qa .times>div:first-child{grid-column:1 / -1}
+  html.field .qa .nowbtn{min-width:0;font-size:22px}
+  html.field .qa .addrow{flex-direction:column}
+  html.field .qa .addrow button{min-height:72px;width:100%}
+  html.field .entries .e{grid-template-columns:80px 1fr}
+}
+.toggle{display:flex;gap:12px;align-items:flex-start;margin:10px 0;font-weight:600;color:var(--text);font-size:16px}
+.toggle input{width:26px;height:26px;min-height:26px;flex:0 0 auto;margin-top:2px}
+.toggle.sub{margin-left:38px}
+.toggle.sub.off{opacity:.45}
+.gps .pin,.small .pin{vertical-align:-1px;margin-right:3px}.entries .e .gps{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toggle .small{display:block;font-weight:400;color:var(--muted)}
+.beta{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:0 5px;border-radius:5px;border:1.5px solid currentColor;margin-left:6px;vertical-align:2px;color:var(--accent);line-height:1.5}
+/* last-event ticker: very top of the app, one line */
+.ticker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:20px;padding:3px 12px;color:var(--muted);border-bottom:1px solid var(--line);max-width:1100px;margin:0 auto}
+.ticker b{color:var(--text)}
+html.field .ticker{font-size:16px;line-height:24px}
+/* Easter egg menu (About) */
+#aboutVer{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#eggMenu{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+#eggMenu h3{margin:0 0 4px;font-size:14px}
+#eggMenu .toggle{margin:8px 0}
+#eggMenu .eggfoot{display:flex;justify-content:flex-end}
+#eggHide{color:var(--accent);font-size:13px;font-weight:600;background:none;border:none;min-height:32px;min-width:0;padding:0 4px;text-decoration:underline;cursor:pointer}
+/* ---------- EASTER EGG MODES: screen only, never print ---------- */
+@media screen{
+  html[data-egg="cotton"]{--bg:#ffe6f4;--panel:#ffffff;--text:#24102e;--muted:#4a2f5c;--line:#ff9fd2;--accent:#c4127a;--accent-text:#fff;--danger:#b3122e;--ok:#1d7a3a;--input:#fff;--chip:#d2eeff;--focus:#0091ff}
+  html[data-egg="cotton"] body{background:linear-gradient(135deg,#ff8fcf 0%,#ffc2e6 30%,#b5e4ff 70%,#7fcfff 100%);background-attachment:fixed}
+  html[data-egg="cotton"] header.bar{background:linear-gradient(90deg,#ff7cc6,#ffb3df 45%,#a6e0ff 55%,#62c4ff);border-bottom:2px solid #ff4fb0}
+  html[data-egg="cotton"] header.bar h1{color:#24102e}
+  html[data-egg="cotton"] header.bar h1::after{content:" \1F36C\2601\FE0F";font-size:.9em}
+  html[data-egg="cotton"] .ticker{color:#24102e;background:rgba(255,255,255,.55);border-bottom-color:#ff9fd2}
+  html[data-egg="cotton"] .ticker b{color:#24102e}
+  html[data-egg="cotton"] .card{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(120deg,#ff4fb0,#ff9fd2 40%,#7fcfff 60%,#1fa8ff) border-box;box-shadow:0 3px 12px rgba(255,79,176,.22)}
+  html[data-egg="cotton"] button{background:#fff;border-color:#ff9fd2}
+  html[data-egg="cotton"] button.primary{background:linear-gradient(135deg,#d0157f,#b0106a);border-color:#b0106a;color:#fff}
+  html[data-egg="cotton"] nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#8ed6ff,#55bdf7);border-color:#2fa6ee;color:#0b2236}
+  html[data-egg="cotton"] button.danger{color:#b3122e;border-color:#b3122e}
+  html[data-egg="cotton"] button.ghost{background:transparent;border-color:transparent}
+  html[data-egg="cotton"] .qa .nowbtn{background:linear-gradient(180deg,#1d7a3a,#17652f);border-color:#17652f;color:#fff}
+  html[data-egg="cotton"] input[type="checkbox"]{accent-color:#d0157f}
+  html[data-egg="brewers"]{--bg:#f3f0e4;--panel:#fffbf0;--text:#12284b;--muted:#45536d;--line:#d8cca8;--accent:#12284b;--accent-text:#ffc52f;--danger:#a4231b;--ok:#1d6b34;--input:#fff;--chip:#f4e7c0;--focus:#ffc52f}
+  html[data-egg="brewers"] body{background:repeating-linear-gradient(90deg,#e7f1de 0 56px,#dbe9cf 56px 112px);background-attachment:fixed}
+  html[data-egg="brewers"] header.bar{background:#12284b;border-bottom:4px solid #ffc52f;color:#fff}
+  html[data-egg="brewers"] header.bar h1{color:#ffc52f}
+  html[data-egg="brewers"] header.bar h1::before{content:"\26BE  ";font-size:.9em}
+  html[data-egg="brewers"] header.bar button{background:#1c3766;color:#ffc52f;border-color:#ffc52f}
+  html[data-egg="brewers"] header.bar button.ghost{background:transparent;border-color:transparent}
+  html[data-egg="brewers"] .ticker{color:#e8ecf4;border-bottom-color:#2a4673;background:#0c1d38}
+  html[data-egg="brewers"] .ticker b{color:#ffc52f}
+  html[data-egg="brewers"] .card{border:2px solid #12284b;box-shadow:inset 0 4px 0 #ffc52f}
+  html[data-egg="brewers"] .loglist .item{border-color:#12284b;border-left:5px solid #ffc52f}
+  html[data-egg="brewers"] button.primary,html[data-egg="brewers"] nav.tabs button[aria-selected="true"]{background:#12284b;color:#ffc52f;border-color:#12284b}
+  html[data-egg="brewers"] nav.tabs button{border-color:#12284b}
+  html[data-egg="brewers"] .qa .nowbtn{background:#1d6b34;border-color:#1d6b34;color:#fff}
+  html[data-egg="brewers"] .entries .e{border-bottom:1px dashed #c8102e}
+  html[data-egg="brewers"] input[type="checkbox"]{accent-color:#12284b}
+  html[data-egg="brewers"] footer.by{color:#2c3a55}
+}
+/* ---------- NIGHT VISION (red) : screen only ---------- */
+html[data-theme="night"]{
+  --bg:#000;--panel:#000;--text:#e01b1b;--muted:#b00000;--line:#560000;--accent:#a00000;--accent-text:#000;
+  --danger:#ff3030;--ok:#b00000;--input:#000;--chip:#1c0000;--focus:#ff3030;
+  color-scheme:dark;accent-color:#b00000;
+}
+@media screen{
+  html[data-theme="night"],html[data-theme="night"] body{background:#000;color:var(--text)}
+  html[data-theme="night"] *{scrollbar-color:#560000 #000;-webkit-tap-highlight-color:rgba(160,0,0,.35)}
+  html[data-theme="night"] ::selection{background:#600000;color:#ff3030}
+  html[data-theme="night"] button{background:#000;color:var(--text);border-color:#700000}
+  html[data-theme="night"] button.primary,html[data-theme="night"] nav.tabs button[aria-selected="true"]{background:#a00000;color:#000;border-color:#a00000}
+  html[data-theme="night"] button.danger{color:#ff3030;border-color:#a00000;background:#000}
+  html[data-theme="night"] button.ghost{background:transparent;border-color:transparent}
+  html[data-theme="night"] .qa .nowbtn{background:#280000;color:#ff3030;border-color:#b00000}
+  html[data-theme="night"] input,html[data-theme="night"] select,html[data-theme="night"] textarea{background:#000;color:var(--text);border-color:#600000;caret-color:#ff3030}
+  html[data-theme="night"] ::placeholder{color:#7a0000;opacity:1}
+  html[data-theme="night"] option,html[data-theme="night"] optgroup{background:#000;color:#e01b1b}
+  html[data-theme="night"] input:-webkit-autofill{-webkit-text-fill-color:#e01b1b;-webkit-box-shadow:0 0 0 1000px #000 inset;caret-color:#ff3030}
+  html[data-theme="night"] input[type="checkbox"],html[data-theme="night"] input[type="radio"]{accent-color:#b00000;-webkit-appearance:none;appearance:none;width:22px;height:22px;min-height:22px;padding:0;border:2px solid #b00000;border-radius:5px;background:#000;display:inline-grid;place-content:center;flex:0 0 auto}
+  html[data-theme="night"] input[type="checkbox"]:checked::after{content:"";width:11px;height:6px;border-left:3px solid #000;border-bottom:3px solid #000;transform:translateY(-2px) rotate(-45deg)}
+  html[data-theme="night"] input[type="checkbox"]:checked{background:#b00000}
+  html[data-theme="night"] ::-webkit-calendar-picker-indicator{filter:brightness(0) saturate(100%) invert(14%) sepia(97%) saturate(7400%) hue-rotate(358deg) brightness(92%);opacity:1;cursor:pointer}
+  html[data-theme="night"] ::-webkit-datetime-edit,html[data-theme="night"] ::-webkit-datetime-edit-fields-wrapper{color:var(--text)}
+  html[data-theme="night"] input::-webkit-datetime-edit-year-field,html[data-theme="night"] input::-webkit-datetime-edit-month-field,html[data-theme="night"] input::-webkit-datetime-edit-day-field,html[data-theme="night"] input::-webkit-datetime-edit-hour-field,html[data-theme="night"] input::-webkit-datetime-edit-minute-field,html[data-theme="night"] input::-webkit-datetime-edit-ampm-field{background-color:transparent;color:var(--text)}
+  html[data-theme="night"] textarea::-webkit-resizer{background:linear-gradient(135deg,transparent 0 55%,#700000 55% 65%,transparent 65% 75%,#700000 75% 85%,transparent 85%)}
+  html[data-theme="night"] ::-webkit-scrollbar{background:#000;width:10px;height:10px}
+  html[data-theme="night"] ::-webkit-scrollbar-thumb{background:#4a0000;border-radius:5px}
+  html[data-theme="night"] ::-webkit-scrollbar-corner{background:#000}
+  html[data-theme="night"] ::-webkit-list-button{filter:brightness(0) saturate(100%) invert(14%) sepia(97%) saturate(7400%) hue-rotate(358deg)}
+  html[data-theme="night"] button:focus-visible,html[data-theme="night"] input:focus-visible,html[data-theme="night"] select:focus-visible,html[data-theme="night"] textarea:focus-visible{outline:3px solid #ff3030;outline-offset:1px}
+  html[data-theme="night"] a{color:#ff3030}
+  html[data-theme="night"] .toast{background:#1c0000;color:#ff3030;border:1px solid #a00000}
+  html[data-theme="night"] .warn{background:#1c0000;color:#ff3030;border-color:#a00000}
+  html[data-theme="night"] dialog{background:#000;color:var(--text);border-color:#700000}
+  html[data-theme="night"] dialog::backdrop{background:rgba(0,0,0,.8)}
+  html[data-theme="night"] .tzb{color:#ff3030}
+  html[data-theme="night"] .stat{background:#140000;border:1px solid #500000}
+  html[data-theme="night"] .stat b{color:#ff3030}
+  html[data-theme="night"] .chip{background:#1c0000;color:#e01b1b}
+  html[data-theme="night"] img{filter:grayscale(1) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.6)}
+}
+/* ---------- NIGHT VISION (green): generated from the red rules ---------- */
+html[data-theme="night"][data-night="green"]{
+  --bg:#000;--panel:#000;--text:#1bb81b;--muted:#009000;--line:#004700;--accent:#008300;--accent-text:#000;
+  --danger:#30d130;--ok:#009000;--input:#000;--chip:#001700;--focus:#30d130;
+  color-scheme:dark;accent-color:#009000;
+}
+@media screen{
+  html[data-theme="night"][data-night="green"],html[data-theme="night"][data-night="green"] body{background:#000;color:var(--text)}
+  html[data-theme="night"][data-night="green"] *{scrollbar-color:#004700 #000;-webkit-tap-highlight-color:rgba(0,131,0,.35)}
+  html[data-theme="night"][data-night="green"] ::selection{background:#004f00;color:#30d130}
+  html[data-theme="night"][data-night="green"] button{background:#000;color:var(--text);border-color:#005c00}
+  html[data-theme="night"][data-night="green"] button.primary,html[data-theme="night"][data-night="green"] nav.tabs button[aria-selected="true"]{background:#008300;color:#000;border-color:#008300}
+  html[data-theme="night"][data-night="green"] button.danger{color:#30d130;border-color:#008300;background:#000}
+  html[data-theme="night"][data-night="green"] button.ghost{background:transparent;border-color:transparent}
+  html[data-theme="night"][data-night="green"] .qa .nowbtn{background:#002100;color:#30d130;border-color:#009000}
+  html[data-theme="night"][data-night="green"] input,html[data-theme="night"][data-night="green"] select,html[data-theme="night"][data-night="green"] textarea{background:#000;color:var(--text);border-color:#004f00;caret-color:#30d130}
+  html[data-theme="night"][data-night="green"] ::placeholder{color:#006400;opacity:1}
+  html[data-theme="night"][data-night="green"] option,html[data-theme="night"][data-night="green"] optgroup{background:#000;color:#1bb81b}
+  html[data-theme="night"][data-night="green"] input:-webkit-autofill{-webkit-text-fill-color:#1bb81b;-webkit-box-shadow:0 0 0 1000px #000 inset;caret-color:#30d130}
+  html[data-theme="night"][data-night="green"] input[type="checkbox"],html[data-theme="night"][data-night="green"] input[type="radio"]{accent-color:#009000;-webkit-appearance:none;appearance:none;width:22px;height:22px;min-height:22px;padding:0;border:2px solid #009000;border-radius:5px;background:#000;display:inline-grid;place-content:center;flex:0 0 auto}
+  html[data-theme="night"][data-night="green"] input[type="checkbox"]:checked::after{content:"";width:11px;height:6px;border-left:3px solid #000;border-bottom:3px solid #000;transform:translateY(-2px) rotate(-45deg)}
+  html[data-theme="night"][data-night="green"] input[type="checkbox"]:checked{background:#009000}
+  html[data-theme="night"][data-night="green"] ::-webkit-calendar-picker-indicator{filter:brightness(0) saturate(100%) invert(14%) sepia(97%) saturate(7400%) hue-rotate(358deg) hue-rotate(120deg) brightness(70%);opacity:1;cursor:pointer}
+  html[data-theme="night"][data-night="green"] ::-webkit-datetime-edit,html[data-theme="night"][data-night="green"] ::-webkit-datetime-edit-fields-wrapper{color:var(--text)}
+  html[data-theme="night"][data-night="green"] input::-webkit-datetime-edit-year-field,html[data-theme="night"][data-night="green"] input::-webkit-datetime-edit-month-field,html[data-theme="night"][data-night="green"] input::-webkit-datetime-edit-day-field,html[data-theme="night"][data-night="green"] input::-webkit-datetime-edit-hour-field,html[data-theme="night"][data-night="green"] input::-webkit-datetime-edit-minute-field,html[data-theme="night"][data-night="green"] input::-webkit-datetime-edit-ampm-field{background-color:transparent;color:var(--text)}
+  html[data-theme="night"][data-night="green"] textarea::-webkit-resizer{background:linear-gradient(135deg,transparent 0 55%,#005c00 55% 65%,transparent 65% 75%,#005c00 75% 85%,transparent 85%)}
+  html[data-theme="night"][data-night="green"] ::-webkit-scrollbar{background:#000;width:10px;height:10px}
+  html[data-theme="night"][data-night="green"] ::-webkit-scrollbar-thumb{background:#003d00;border-radius:5px}
+  html[data-theme="night"][data-night="green"] ::-webkit-scrollbar-corner{background:#000}
+  html[data-theme="night"][data-night="green"] ::-webkit-list-button{filter:brightness(0) saturate(100%) invert(14%) sepia(97%) saturate(7400%) hue-rotate(358deg) hue-rotate(120deg) brightness(70%)}
+  html[data-theme="night"][data-night="green"] button:focus-visible,html[data-theme="night"][data-night="green"] input:focus-visible,html[data-theme="night"][data-night="green"] select:focus-visible,html[data-theme="night"][data-night="green"] textarea:focus-visible{outline:3px solid #30d130;outline-offset:1px}
+  html[data-theme="night"][data-night="green"] a{color:#30d130}
+  html[data-theme="night"][data-night="green"] .toast{background:#001700;color:#30d130;border:1px solid #008300}
+  html[data-theme="night"][data-night="green"] .warn{background:#001700;color:#30d130;border-color:#008300}
+  html[data-theme="night"][data-night="green"] dialog{background:#000;color:var(--text);border-color:#005c00}
+  html[data-theme="night"][data-night="green"] dialog::backdrop{background:rgba(0,0,0,.8)}
+  html[data-theme="night"][data-night="green"] .tzb{color:#30d130}
+  html[data-theme="night"][data-night="green"] .stat{background:#001000;border:1px solid #004200}
+  html[data-theme="night"][data-night="green"] .stat b{color:#30d130}
+  html[data-theme="night"][data-night="green"] .chip{background:#001700;color:#1bb81b}
+  html[data-theme="night"][data-night="green"] img{filter:grayscale(1) sepia(1) saturate(8) hue-rotate(-50deg) brightness(.6)}
+}
+/* --- shared: comu-shared/ui.css --- */
+/* ===== COMU shared UI (ICS 214, ICS 309, T-Card): one home bar, one Advanced/About look ===== */
+.homebar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:0 0 10px}
+.homebar2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
+.homebar button,.homebar2 button{width:100%;min-width:0;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#advCard .toggle .beta{vertical-align:2px}
+.cwsub{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:0 0 10px 38px}
+.cwsub label{margin:0;font-size:14px}
+.cwsub input[type=range]{width:100%;min-height:32px;padding:0}
+#eggMenu .toggle .small{display:block;font-weight:400;color:var(--muted)}
+/* APK shell: home (launcher) button, shown only inside the Android app */
+#btnApkHome{display:none}
+html.apk #btnApkHome{display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+@media print{#btnApkHome{display:none!important}}
+.bkrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bkrow button{width:100%;min-width:0;padding:0 10px}
+@media (max-width:360px){.bkrow{grid-template-columns:1fr}}
+
+
+/* Radio Modulation Playground. Dark palette adapted from the original playground. */
+:root{
+ --wave:#006fc4;--msg:#b34d00;--spec:#6734c6;--scope:#fff;--grid:#e4e7ee;
+}
+html[data-theme="dark"]{
+ --bg:#0f1419;--panel:#1a2332;--text:#e6edf3;--muted:#9aabbE;--line:#304057;
+ --accent:#00d4ff;--accent-text:#00151c;--input:#0f1419;--chip:#243044;--focus:#ffb300;
+ --wave:#00d4ff;--msg:#ffca58;--spec:#ae9cff;--scope:#0f1419;--grid:#263345;color-scheme:dark;
+}
+html[data-theme="light"]{color-scheme:light}
+.wrap{max-width:1280px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled){border-color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;padding-bottom:8px}
+.navrow nav.tabs{padding:0;margin:0}
+.navActions{display:flex;gap:8px}
+.navActions button{min-width:100px}
+.layout{display:grid;grid-template-columns:370px minmax(0,1fr);gap:0 12px;align-items:start}
+/* The layout is arranged into two independent columns by the initialization script. */
+.column{min-width:0}
+.card{padding:16px}
+.freqReadout{display:flex;align-items:baseline;gap:8px;color:var(--wave);font-variant-numeric:tabular-nums;margin:0 0 2px}
+.freqReadout output{font-size:42px;line-height:1.15;font-weight:700;letter-spacing:-1px}
+.freqReadout span{font-size:18px;font-weight:600;color:var(--muted)}
+input[type=range]{display:block;width:100%;height:44px;min-height:44px;padding:0;margin:0;background:transparent;border:0;cursor:pointer;touch-action:pan-y;accent-color:var(--wave);-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--wave);border:3px solid var(--panel);box-shadow:0 0 0 2px var(--wave);margin-top:-10px}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--wave);border:3px solid var(--panel)}
+html.field input[type=range]{height:56px;min-height:56px}
+.scale{display:grid;position:relative;grid-template-columns:1fr;color:var(--muted);font-size:12px;height:20px}
+.scale span{position:relative}
+.scale{display:block}
+.scale span:nth-child(1){position:absolute;left:0}
+.scale span:nth-child(2){position:absolute;left:34.3%;transform:translateX(-50%)}
+.scale span:nth-child(3){position:absolute;left:65.7%;transform:translateX(-50%)}
+.scale span:nth-child(4){position:absolute;right:0}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.presets button{padding:5px 3px;min-height:44px;min-width:0;font-size:14px;line-height:1.15;background:var(--chip);border-color:transparent;font-variant-numeric:tabular-nums}
+.presets small,.mods small,.seg small{display:block;font-size:11px;font-weight:500;margin-top:2px}
+.presets small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mods button{padding:6px 4px;min-height:52px;line-height:1.15;min-width:0}
+.mods .wide{grid-column:1/-1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.mods .wide small{margin:0}
+button[aria-pressed=true]:not(#btnPlay){background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.control{margin-top:14px}
+.controlHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.controlHead label{margin:0}
+.controlHead output{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.digitalControls{margin-top:12px}
+.full{width:100%}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-width:0;padding:5px 10px}
+#p2Controls{margin-bottom:8px}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.cardHead h2{margin:0;display:flex;align-items:center;gap:8px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend span:before{content:"";display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--msg)}
+.legend .keyCarrier:before{background:var(--wave)}
+.scopeWrap{position:relative}
+canvas{display:block;width:100%;background:var(--scope);border:1px solid var(--line);border-radius:10px}
+#wave{height:350px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#spectrum{height:210px}
+.allocation{background:var(--chip);border-left:4px solid var(--wave);border-radius:8px;padding:12px 14px}
+.allocation strong{font-size:18px;color:var(--wave)}
+.bandRange{font-size:13px;font-weight:600;margin-top:4px}
+.allocation p{margin:6px 0 0;font-size:14px}
+#infoText{margin:0 0 12px}
+.facts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{font-size:12px;color:var(--muted);padding:9px 6px}
+.stat b{font-size:17px;color:var(--text);line-height:1.35}
+.compare{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0}
+.fcl{padding-left:22px;margin:0}.fcl li{margin:0 0 8px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+#viewHelp{max-width:1000px}
+#tower{position:absolute;right:10px;bottom:8px;width:42px;height:66px;color:var(--muted);pointer-events:none;background:var(--scope);border-radius:6px;padding-top:2px}
+#tower svg{width:100%;height:100%;display:block}
+.beacon,.beaconGlow{fill:#ff3030;animation:beacon 2.8s ease-in-out infinite}
+.beaconGlow{opacity:.18}
+@keyframes beacon{0%,100%{opacity:.15}40%,55%{opacity:1}}
+#tower .beaconGlow{animation-name:beaconGlow}
+@keyframes beaconGlow{0%,100%{opacity:0}40%,55%{opacity:.25}}
+#morseStrip{position:absolute;left:10px;bottom:8px;display:none;align-items:center;gap:6px;padding:5px 9px;min-height:22px;border:1px solid var(--line);border-radius:8px;background:var(--scope);opacity:.85;pointer-events:none;max-width:calc(100% - 20px)}
+#morseStrip.show{display:flex}
+#morseStrip i{display:block;width:6px;height:6px;border-radius:6px;background:var(--wave)}
+#morseStrip i.dah{width:18px}
+#morseStrip i.gap{width:10px;background:transparent}
+.mods button.cwButton{border-color:var(--wave);box-shadow:0 0 12px var(--wave);animation:cwGlow 2.4s ease-in-out infinite alternate}
+@keyframes cwGlow{from{box-shadow:0 0 4px var(--wave)}to{box-shadow:0 0 16px var(--wave)}}
+.toast{border-radius:10px}
+@media screen{
+ html[data-theme="night"]{--wave:var(--text);--msg:#a00000;--spec:#c00000;--scope:#000;--grid:#300000}
+ html[data-theme="night"][data-night="green"]{--msg:#008f00;--spec:#00a800;--grid:#002800}
+ html[data-theme="night"] button[aria-pressed=true]:not(#btnPlay){background:var(--accent);color:#000;border-color:var(--accent)}
+ html[data-theme="night"] input[type=range]{background:transparent!important;border-color:transparent!important}
+ html[data-theme="night"] .freqReadout,html[data-theme="night"] .allocation strong{color:var(--text)}
+ html[data-theme="night"] .mods button.cwButton{box-shadow:0 0 8px var(--accent);animation:none}
+}
+@media (max-width:850px){
+ .layout{display:flex;flex-direction:column;align-items:stretch}
+ .column{display:contents}
+ .area-controls{order:1}.area-mod{order:2}.area-wave{order:3}.area-spec{order:4}.area-band{order:5}.area-info{order:6}
+}
+@media(max-width:600px){
+ .wrap{padding:8px}
+ header.bar .wrap{padding:6px 8px}
+ header.bar h1{font-size:16px;white-space:normal;line-height:1.15}
+ .headerAbout{padding:0 8px;font-size:14px}
+ #btnHome{padding:0}
+ .navrow{padding:6px 8px}
+ .navActions{gap:4px}
+ .navActions button{padding:0 12px;min-width:0}
+ #btnReset{padding:0 8px;font-size:13px}
+ .navActions button{font-size:14px}
+ .card{padding:12px}
+ .presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .presets button{font-size:13px}
+ .presets small{font-size:10px;letter-spacing:-.2px}
+ #wave{height:310px}
+ #spectrum{height:175px}
+ .freqReadout output{font-size:36px}
+ .facts{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:380px){
+ header.bar h1{font-size:14px;white-space:normal;line-height:1.1}
+ .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .navrow nav.tabs button{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mods button.cwButton{animation:none}
+ .beacon{animation-duration:6s!important}
+ .beaconGlow{animation-duration:6s!important}
+}
+
+@media(max-width:600px){
+ header.bar .wrap{gap:3px}
+ header.bar h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ header.bar button{padding:0 6px;min-width:40px}
+ header.bar .headerAbout{font-size:13px}
+ #btnReset{display:none}
+ .navActions button{min-width:82px;white-space:nowrap}
+ .navrow nav.tabs{gap:4px}
+ .toast{white-space:nowrap;width:max-content;max-width:94vw}
+}
+@media(max-width:360px){
+ header.bar .wrap h1{font-size:13px;white-space:normal}
+ header.bar #btnHome{display:none}
+}
+#tower{width:46px;height:72px}
+
+</style>
+</head>
+<body>
+<header class="bar"><div class="ticker noprint" id="lastLine"><b>Radio Modulation Playground v<span class="appver"></span></b> · Offline · <span id="tickState">Playing</span></div><div class="wrap">
+  <button class="ghost" id="btnHome" title="Playground" aria-label="Playground">&#9776;</button>
+  <h1 id="title">Radio Modulation Playground</h1>
+  <button class="ghost headerAbout" id="btnAboutHeader">About</button>
+  <button id="btnTheme" title="Switch theme" aria-label="Switch theme">&#9790;</button>
+</div></header>
+
+<main id="app">
+  <div class="navrow wrap">
+    <nav class="tabs noprint" role="tablist" id="mainTabs" aria-label="Views">
+      <button role="tab" data-view="play" aria-selected="true" aria-controls="viewPlay">Playground</button>
+      <button role="tab" data-view="help" aria-selected="false" aria-controls="viewHelp">Help</button>
+    </nav>
+    <div class="navActions" id="navActions">
+      <button id="btnReset" class="ghost">Reset controls</button>
+      <button id="btnPlay" class="primary" aria-pressed="false">&#10074;&#10074; Pause</button>
+    </div>
+  </div>
+
+  <section id="viewPlay" class="wrap">
+    <div class="layout">
+      <section class="card area-controls" aria-label="Controls">
+        <h2>1. Carrier frequency</h2>
+        <div class="freqReadout"><output id="freqDisplay" for="freq">155</output><span>MHz</span></div>
+        <label for="freq" class="sr">Carrier frequency</label>
+        <input type="range" id="freq" min="0" max="100000" step="1" value="0">
+        <div class="scale"><span>30 MHz</span><span>100</span><span>300</span><span>1 GHz</span></div>
+        <p class="hint">Log scale. <span id="scaleReadout"></span></p>
+        <div class="presets" id="presets" role="group" aria-label="Frequency presets"></div>
+      </section>
+
+      <section class="card area-mod">
+        <h2>2. Modulation</h2>
+        <div class="mods" id="mods" role="group" aria-label="Modulation">
+          <button data-mode="FM" aria-pressed="true">FM<small>Analog</small></button>
+          <button data-mode="AM" aria-pressed="false">AM<small>Analog</small></button>
+          <button data-mode="C4FM" aria-pressed="false">C4FM<small>P25 Phase 1</small></button>
+          <button data-mode="CQPSK" aria-pressed="false">CQPSK<small>P25 Phase 1 LSM</small></button>
+          <button data-mode="P2" class="wide" aria-pressed="false">P25 Phase 2<small>H-DQPSK / H-CPM TDMA</small></button>
+          <button data-mode="CW" id="btnCW" class="wide cwButton hidden" aria-pressed="false">CW<small>Hidden mode unlocked</small></button>
+        </div>
+
+        <div id="analogControls">
+          <div class="control">
+            <div class="controlHead"><label for="depth" id="depthLabel">FM deviation</label><output id="depthOut" for="depth"></output></div>
+            <input type="range" id="depth" min="0" max="100" step="1" value="50">
+          </div>
+          <div class="control">
+            <div class="controlHead"><label for="tone">Audio tone</label><output id="toneOut" for="tone"></output></div>
+            <input type="range" id="tone" min="200" max="3000" step="50" value="1000">
+          </div>
+        </div>
+        <div id="digitalControls" class="digitalControls hidden">
+          <div id="p2Controls" class="hidden">
+            <div class="seg" role="group" aria-label="Phase 2 direction">
+              <button id="btnOut" data-dir="out" aria-pressed="true">Outbound<small>H-DQPSK</small></button>
+              <button id="btnIn" data-dir="in" aria-pressed="true">Inbound<small>H-CPM</small></button>
+            </div>
+          </div>
+          <button id="btnNewData" class="full">New random dibits</button>
+        </div>
+      </section>
+
+      <section class="card area-wave" id="waveCard">
+        <div class="cardHead">
+          <h2>Waveform <span class="chip" id="waveMode">FM</span></h2>
+          <div class="legend"><span class="keyMsg">Message</span><span class="keyCarrier">Modulated carrier</span></div>
+        </div>
+        <div class="scopeWrap">
+          <canvas id="wave" aria-label="Message signal and modulated carrier waveform" role="img"></canvas>
+          <div id="morseStrip" aria-hidden="true"></div>
+          <div id="tower" class="hidden" aria-label="Radio tower with blinking beacon" role="img">
+            <svg viewBox="0 0 64 100" aria-hidden="true">
+              <circle class="beaconGlow" cx="32" cy="10" r="9"/>
+              <circle class="beacon" cx="32" cy="10" r="4"/>
+              <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M32 15 L14 97 M32 15 L50 97 M26 40 H38 M22 60 H42 M17 81 H47 M26 40 L42 60 L18 80 L48 96 M38 40 L22 60 L46 81 L16 97 M32 15 V24 M10 97 H54"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <p class="hint">Display scaled for visibility: real RF is far too fast to draw. Higher frequency = more carrier cycles and faster motion. <span id="motionNote"></span></p>
+      </section>
+
+      <section class="card area-spec">
+        <div class="cardHead"><h2>Spectrum</h2><span class="chip" id="specChip">FFT</span></div>
+        <canvas id="spectrum" aria-label="Spectrum computed from waveform samples" role="img"></canvas>
+        <p class="hint" id="specNote">FFT of the stylized waveform. Horizontal axis: displayed cycles per screen, not actual RF bandwidth.</p>
+      </section>
+
+      <section class="card area-band">
+        <h2>Typical use at this frequency</h2>
+        <div class="allocation">
+          <strong id="bandName"></strong>
+          <div id="bandRange" class="bandRange"></div>
+          <p id="bandDetail"></p>
+        </div>
+        <p class="hint">Typical US use; check FCC/NTIA tables for specifics.</p>
+      </section>
+
+      <section class="card area-info" id="infoCard">
+        <div class="cardHead"><h2 id="infoTitle"></h2><span class="chip" id="infoTag"></span></div>
+        <p id="infoText"></p>
+        <div class="stats facts" id="infoFacts"></div>
+        <p class="hint" id="infoNote"></p>
+        <p class="compare">CQPSK (LSM) and C4FM are both P25 <b>Phase 1</b>. P25 <b>Phase 2</b> is a separate two-slot TDMA system using H-DQPSK outbound and H-CPM inbound.</p>
+      </section>
+    </div>
+
+    <details class="card" id="advCard">
+      <summary>Advanced</summary>
+      <label class="toggle"><input type="checkbox" id="optField"><span>Big-button field mode<span class="small">Gloves-friendly controls.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="optEnvelope" checked><span>Show envelope<span class="small">Dashed outline for AM, CQPSK and H-DQPSK.</span></span></label>
+      <div class="toggle" style="align-items:center"><label for="optNightColor" style="margin:0;font-size:16px;color:var(--text)">Night vision color</label><div class="seg" role="group" aria-label="Night vision color" id="nightColors"><button data-night-color="red" aria-pressed="true">Red</button><button data-night-color="green" aria-pressed="false">Green</button></div></div>
+      <div class="control">
+        <div class="controlHead"><label for="speed">Animation speed</label><output id="speedOut" for="speed">1×</output></div>
+        <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+      </div>
+      <div class="row" style="margin-top:10px"><button id="btnResetAdvanced" class="ghost">Reset controls</button><button id="btnAbout" class="ghost">About</button><button id="btnResetHidden" class="ghost">Reset hidden mode</button></div>
+    </details>
+  </section>
+
+  <section id="viewHelp" class="wrap hidden">
+    <div class="card">
+      <h2>Quick start</h2>
+      <ol class="fcl">
+        <li>Choose a carrier frequency by moving the slider or tapping a preset.</li>
+        <li>Pick FM, AM, C4FM, CQPSK or P25 Phase 2.</li>
+        <li>Pause whenever you want to study the picture. Controls still update the picture while paused.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Reading the pictures</h2>
+      <ul class="fcl">
+        <li><b>Carrier:</b> the radio wave that carries your message. Its frequency is the number of wave cycles each second.</li>
+        <li><b>Message:</b> the top trace. For FM and AM it is a single audio tone. For digital modes it is a random stream of symbols. Each symbol carries two bits (a dibit).</li>
+        <li><b>Modulated carrier:</b> the bottom trace. Modulation means changing the carrier so it carries the message.</li>
+        <li><b>Spectrum:</b> shows how the signal's energy is spread across frequencies. AM has a carrier and sidebands; more FM deviation creates more sidebands.</li>
+        <li><b>TDMA:</b> time-division multiple access. Two conversations take turns using the same radio channel.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>P25 at a glance</h2>
+      <div class="scroll"><table class="sum">
+        <thead><tr><th>Mode</th><th>System</th><th>Symbol rate</th><th>Data rate</th></tr></thead>
+        <tbody>
+          <tr><td>C4FM</td><td>Phase 1, 4-level FSK</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
+          <tr><td>CQPSK (LSM)</td><td>Phase 1, linear simulcast</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
+          <tr><td>H-DQPSK / H-CPM</td><td>Phase 2, 2-slot TDMA</td><td>6000 symbols/s</td><td>12 kbps total</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Display, themes and keyboard</h2>
+      <ul class="fcl">
+        <li>The display is scaled for visibility. Carrier cycles and animation speed increase with the logarithm of the selected frequency. These are teaching illustrations, not measurements or exact P25 pulse shapes.</li>
+        <li>The theme button cycles bright → dark → night vision → dark → bright. Choose red or green night vision under Advanced.</li>
+        <li>Use Tab to move between controls. Arrow keys adjust a focused slider. Space starts or pauses when focus is not on another control.</li>
+        <li>If your device requests reduced motion, the animation runs more slowly.</li>
+        <li>No sound plays and no radio signal is transmitted.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Band reference</h2>
+      <p class="small muted">Typical US use; check FCC/NTIA tables for specifics. Unlisted ranges are shown as “Other / mixed allocations”.</p>
+      <div class="scroll"><table class="sum" id="bandTable"></table></div>
+    </div>
+    <div class="row"><button id="btnHelpAbout">About</button></div>
+  </section>
+
+  <footer class="by noprint" id="credit">Radio Modulation Playground by lambdadriver · v<span class="appver"></span> · runs locally, data stays on this device</footer>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><div id="dlgBody"></div><div class="row" style="margin-top:14px;justify-content:flex-end" id="dlgBtns"></div></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var APP_VERSION='1.0.0', KEY='radioModulation.settings.v1';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+var settings=Object.assign({theme:'dark',themeDir:1,nightColor:'red',fieldMode:false,envelope:true,cwUnlocked:false},saved);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(e){}}
+var TAU=Math.PI*2, FMIN=30,FMAX=1000;
+var defaults={freq:155,mode:'FM',fm:2.5,am:70,tone:1000,dir:'out',speed:1,seed:1};
+var state=Object.assign({},defaults);
+var playing=true, dirty=true, view='play', scroll=0, carrierClock=0, cwCursor=0.02;
+var motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+var colors={};
+
+var BANDS=[
+ {lo:30,hi:50,name:'VHF low band public safety and business',detail:'Low VHF land mobile radio, also shared with other services.'},
+ {lo:50,hi:54,name:'6 m ham (amateur radio)',detail:'Amateur radio band used for local and long-distance contacts.'},
+ {lo:88,hi:108,name:'FM broadcast',detail:'Wideband FM broadcast radio, typically used for music and talk.'},
+ {lo:108,hi:137,name:'Aviation',detail:'Aeronautical navigation and communications.'},
+ {lo:144,hi:148,name:'2 m ham (amateur radio)',detail:'Amateur radio band commonly used for repeaters, simplex voice and digital modes.'},
+ {lo:150,hi:174,name:'VHF high band public safety and business',detail:'High VHF land mobile radio. NOAA Weather Radio channels lie between 162.400 and 162.550 MHz.'},
+ {lo:222,hi:225,name:'1.25 m ham (amateur radio)',detail:'Amateur radio band used for repeaters, voice and other modes.'},
+ {lo:420,hi:450,name:'70 cm ham (amateur radio)',detail:'Amateur radio band shared with other services.'},
+ {lo:450,hi:470,name:'UHF business and public safety',detail:'UHF land mobile radio for businesses, public safety and other licensed users.'},
+ {lo:470,hi:512,name:'UHF TV / T-band',detail:'UHF television. Parts of this range have been used by public safety land mobile radio (T-band) in certain US cities; use varies by location.'},
+ {lo:758,hi:768,name:'FirstNet Band 14',detail:'Public safety broadband LTE. Lower portion: 758–768 MHz downlink.'},
+ {lo:769,hi:775,name:'700 MHz public safety narrowband',detail:'Public safety land mobile radio, including voice systems.'},
+ {lo:788,hi:798,name:'FirstNet Band 14',detail:'Public safety broadband LTE. Upper portion: 788–798 MHz uplink.'},
+ {lo:799,hi:805,name:'700 MHz public safety narrowband',detail:'Public safety land mobile radio, including voice systems.'},
+ {lo:806,hi:824,name:'800 MHz public safety and SMR',detail:'Specialized Mobile Radio (SMR) and public safety land mobile systems.'},
+ {lo:851,hi:869,name:'800 MHz public safety and SMR',detail:'Specialized Mobile Radio (SMR) and public safety land mobile systems, paired with the lower 800 MHz range.'},
+ {lo:902,hi:928,name:'33 cm ham (amateur radio)',detail:'Amateur radio band shared with other services, including unlicensed devices.'}
+];
+var NOAA=[162.400,162.425,162.450,162.475,162.500,162.525,162.550];
+function lookup(f){
+ for(var i=0;i<NOAA.length;i++){
+   if(Math.abs(f-NOAA[i])<0.000001)return {name:'NOAA Weather Radio',range:NOAA[i].toFixed(3)+' MHz',detail:'National Weather Service weather broadcasts, within the VHF high band (150–174 MHz).'};
+ }
+ for(var j=0;j<BANDS.length;j++){
+   var b=BANDS[j];
+   if(f>=b.lo && f<b.hi){
+     var detail=b.detail;
+     if(b.name==='Aviation')detail=f<118?'Aeronautical navigation, such as VOR and instrument landing system localizers.':'Aeronautical voice communications, commonly using AM.';
+     return {name:b.name,range:b.lo+'–'+b.hi+' MHz',detail:detail};
+   }
+ }
+ return {name:'Other / mixed allocations',range:'Not listed in this simplified reference',detail:'This frequency is outside the well-known ranges included here.'};
+}
+var PRESETS=[
+ [45,'VHF low'],[52.525,'6 m ham'],[98.1,'FM broadcast'],[121.5,'Aviation'],
+ [146.52,'2 m ham'],[155,'VHF high'],[162.55,'NOAA weather'],[223.5,'1.25 m ham'],
+ [440,'70 cm ham'],[460,'UHF LMR'],[490,'TV / T-band'],[760,'FirstNet'],
+ [770,'700 MHz PS'],[851,'800 MHz'],[915,'33 cm ham']
+];
+
+var MODES={
+ FM:{title:'FM — Frequency modulation',tag:'Analog',text:'Continuous frequency variation around the carrier. The message changes how quickly the carrier oscillates, while its amplitude stays constant. Narrowband FM is common in analog public safety.',note:'Bandwidth is approximately 2 × (deviation + highest audio frequency). This control covers narrowband and wideband analog voice; FM broadcast uses much larger deviations.'},
+ AM:{title:'AM — Amplitude modulation',tag:'Analog',text:'The amplitude of the carrier varies with the message signal. AM produces a carrier plus upper and lower sidebands. It is common in aviation voice and less common in modern land mobile public safety.',note:'At 0% depth the carrier is unmodulated. At 100% depth the envelope reaches zero at the bottom of each message cycle.'},
+ C4FM:{title:'C4FM — P25 Phase 1',tag:'Phase 1',text:'Compatible 4-level FM. Four discrete frequency deviations, ±0.6 kHz and ±1.8 kHz, each represent two bits. The carrier has a constant envelope, meaning its amplitude stays steady.',note:'The illustrated transitions between symbols are simplified. Each pair of labels is a dibit.'},
+ CQPSK:{title:'CQPSK (LSM) — P25 Phase 1',tag:'Phase 1',text:'Compatible QPSK, also called linear simulcast modulation. It is used mainly for simulcast, where several transmitters send the same signal on the same frequency. C4FM receivers can receive it.',note:'Unlike C4FM, CQPSK changes both amplitude and phase. The waveform shown is a simplified differential-phase illustration.'},
+ P2:{title:'P25 Phase 2 — H-DQPSK / H-CPM',tag:'Phase 2 TDMA',text:'Two-slot TDMA carries two time slots in one 12.5 kHz channel. Each slot is equivalent to 6.25 kHz. Outbound (base station to radio) uses H-DQPSK; inbound (radio to base station) uses H-CPM.',note:''},
+ CW:{title:'CW — Continuous wave Morse code',tag:'Hidden mode',text:'Morse code turns a carrier on and off. A dah lasts three times as long as a dit. This carrier is sending “73”, a traditional radio farewell meaning “best regards”.',note:'The dashed marker moves across the message. The spectrum follows the carrier at that marker.'}
+};
+
+function norm(f){return Math.log(f/FMIN)/Math.log(FMAX/FMIN);}
+function cyclesFor(f){return 4+26*norm(f);}
+function scrollSpeed(f){return .035+.125*norm(f);}
+function fmt(f){return String(Number(f.toFixed(3)));}
+function isDigital(){return state.mode==='C4FM'||state.mode==='CQPSK'||state.mode==='P2';}
+
+/* Digital data and cumulative modulation phase. */
+var DIBITS=[
+ {bits:'01',level:1},
+ {bits:'00',level:1/3},
+ {bits:'10',level:-1/3},
+ {bits:'11',level:-1}
+];
+var SYMBOLS=8, TR=.4, cum=[0], phases=[0];
+function dibit(k){
+ var x=Math.imul((k|0)+1,0x9E3779B1)^Math.imul(state.seed+1,0x85EBCA6B);
+ x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);x^=x>>>16;
+ return DIBITS[(x>>>0)%4];
+}
+function ensure(k){
+ while(cum.length<=k+1){
+   var i=cum.length-1, a=dibit(i-1).level, b=dibit(i).level;
+   cum.push(cum[i]+a*TR/2+b*(1-TR/2));
+   // Simplified differential phase steps for the linear-modulation illustrations.
+   var d=dibit(i).level;
+   var step=d>0.5?Math.PI/4:d>0?3*Math.PI/4:d<-.5?-3*Math.PI/4:-Math.PI/4;
+   phases.push(phases[i]+step);
+ }
+}
+function resetData(){cum=[0];phases=[0];}
+
+var CW_ELEMENTS=[],CW_CHARS=[],CW_TOTAL=0;
+(function(){
+ [['7','--...'],['3','...--']].forEach(function(c,ci){
+   if(ci)CW_TOTAL+=3;
+   var start=CW_TOTAL;
+   c[1].split('').forEach(function(s,i){
+     if(i)CW_TOTAL+=1;
+     var len=s==='-'?3:1;
+     CW_ELEMENTS.push({start:CW_TOTAL,end:CW_TOTAL+len,s:s});
+     CW_TOTAL+=len;
+   });
+   CW_CHARS.push({ch:c[0],start:start,end:CW_TOTAL});
+ });
+ CW_TOTAL+=7;
+})();
+
+function digital(u){
+ var z=Math.max(0,u)*SYMBOLS,k=Math.floor(z),p=z-k;
+ ensure(k);
+ var a=dibit(k-1).level,b=dibit(k).level,m,integral;
+ if(p<TR){
+   var f=.5-.5*Math.cos(Math.PI*p/TR);
+   m=a+(b-a)*f;
+   integral=a*p+(b-a)*(p/2-TR/TAU*Math.sin(Math.PI*p/TR));
+ }else{
+   m=b;integral=a*TR/2+b*TR/2+b*(p-TR);
+ }
+ return {k:k,p:p,m:m,integral:(cum[k]+integral)/SYMBOLS};
+}
+function linear(d){
+ ensure(d.k+1);
+ var a=phases[d.k],b=phases[d.k+1];
+ var s=.5-.5*Math.cos(Math.PI*d.p);
+ return {i:(1-s)*Math.cos(a)+s*Math.cos(b),q:(1-s)*Math.sin(a)+s*Math.sin(b)};
+}
+function mod(a,n){return ((a%n)+n)%n;}
+function cwAt(x){
+ var t=mod(x,1)*CW_TOTAL;
+ for(var i=0;i<CW_ELEMENTS.length;i++){
+   var e=CW_ELEMENTS[i];
+   if(t>=e.start&&t<e.end){
+     var edge=Math.min(t-e.start,e.end-t);
+     return edge<.08?.5-.5*Math.cos(Math.PI*edge/.08):1;
+   }
+ }
+ return 0;
+}
+function inboundGate(k,p){
+ if(mod(Math.floor(k/4),2)===1)return 0;
+ var pos=mod(k,4)+p;
+ if(pos<.15)return .5-.5*Math.cos(Math.PI*pos/.15);
+ if(pos>3.85)return .5-.5*Math.cos(Math.PI*(4-pos)/.15);
+ return 1;
+}
+
+/* I/Q components relative to the selected carrier.
+   x is the position across the screen. */
+function sample(x){
+ var mode=state.mode,c=cyclesFor(state.freq),u=scroll+x;
+ var m=0,I=1,Q=0,angle=0,env=1;
+ if(mode==='FM'||mode==='AM'){
+   var a=state.tone/1000*1.25;
+   m=Math.sin(TAU*a*u);
+   if(mode==='FM'){
+     var dev=(state.fm/5)*Math.min(c*.35,1+1.4*a);
+     angle=-TAU*dev*Math.cos(TAU*a*u)/(TAU*a);
+     I=Math.cos(angle);Q=Math.sin(angle);
+   }else{
+     env=(1+(state.am/100)*m)/2;
+     I=env;
+   }
+ }else if(mode==='CW'){
+   m=cwAt(x);I=m;env=m;
+ }else{
+   var d=digital(u);m=d.m;
+   if(mode==='CQPSK'||(mode==='P2'&&state.dir==='out')){
+     var l=linear(d);I=l.i;Q=l.q;env=Math.hypot(I,Q);
+   }else{
+     var dd=Math.min(c*.32,3.5);
+     angle=TAU*dd*d.integral;
+     env=mode==='P2'?inboundGate(d.k,d.p):1;
+     I=env*Math.cos(angle);Q=env*Math.sin(angle);
+   }
+ }
+ var ph=TAU*(carrierClock+c*x);
+ var carrier=I*Math.cos(ph)-Q*Math.sin(ph);
+ return {carrier:carrier,message:m,envelope:env,i:I,q:Q};
+}
+
+/* Radix-2 FFT. */
+function fft(re,im){
+ var n=re.length;
+ for(var i=1,j=0;i<n;i++){
+   var bit=n>>1;
+   for(;j&bit;bit>>=1)j^=bit;
+   j^=bit;
+   if(i<j){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}
+ }
+ for(var len=2;len<=n;len<<=1){
+   var ang=-TAU/len,wr=Math.cos(ang),wi=Math.sin(ang),half=len>>1;
+   for(var s=0;s<n;s+=len){
+     var cr=1,ci=0;
+     for(var k=0;k<half;k++){
+       var p=s+k,q=p+half;
+       var tr=cr*re[q]-ci*im[q],ti=cr*im[q]+ci*re[q];
+       re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;
+       var nc=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nc;
+     }
+   }
+ }
+}
+var FN=1024,FS=128;
+var re=new Float64Array(FN),im=new Float64Array(FN),win=new Float64Array(FN),winSum=0;
+for(var wi0=0;wi0<FN;wi0++){win[wi0]=.5-.5*Math.cos(TAU*wi0/(FN-1));winSum+=win[wi0];}
+var specBins=new Float64Array(FN);
+
+function computeSpectrum(){
+ var cw=cwAt(cwCursor);
+ for(var n=0;n<FN;n++){
+   var x=(n-FN/2)/FS+.5;
+   var I,Q;
+   if(state.mode==='CW'){I=cw;Q=0;}
+   else{
+     // Extend backward in time by using a nonnegative coordinate for digital data.
+     var s=baseband(x);
+     I=s.i;Q=s.q;
+   }
+   re[n]=I*win[n];im[n]=Q*win[n];
+ }
+ fft(re,im);
+ for(var k=0;k<FN;k++){
+   var mag=Math.hypot(re[k],im[k])/winSum;
+   specBins[k]=Math.max(-80,20*Math.log10(Math.max(mag,1e-8)));
+ }
+}
+
+/* Same modulation samples, with digital analysis coordinates kept nonnegative. */
+function baseband(x){
+ if(!isDigital())return sample(x);
+ var c=cyclesFor(state.freq),u=scroll+x+16,d=digital(u);
+ var I=1,Q=0,angle=0,env=1;
+ if(state.mode==='CQPSK'||(state.mode==='P2'&&state.dir==='out'))return linear(d);
+ var dd=Math.min(c*.32,3.5);
+ angle=TAU*dd*d.integral;
+ env=state.mode==='P2'?inboundGate(d.k,d.p):1;
+ return {i:env*Math.cos(angle),q:env*Math.sin(angle)};
+}
+
+/* Rendering */
+var wave=$('wave'),spectrum=$('spectrum');
+var WN=2048,waveData=new Float64Array(WN+1),msgData=new Float64Array(WN+1),envData=new Float64Array(WN+1);
+function refreshColors(){
+ var cs=getComputedStyle(document.documentElement);
+ ['--wave','--msg','--spec','--scope','--grid','--muted','--text','--line','--chip'].forEach(function(k){colors[k]=cs.getPropertyValue(k).trim();});
+}
+function fit(c){
+ var r=c.getBoundingClientRect();
+ if(r.width<1||r.height<1)return null;
+ var dpr=window.devicePixelRatio||1;
+ var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ var ctx=c.getContext('2d');
+ ctx.setTransform(w/r.width,0,0,h/r.height,0,0);
+ return {ctx:ctx,w:r.width,h:r.height};
+}
+function line(ctx,x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function text(ctx,s,x,y,color,align,size){
+ ctx.fillStyle=color||colors['--muted'];ctx.font=(size||12)+'px system-ui, -apple-system, sans-serif';ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);
+}
+function renderWave(){
+ var f=fit(wave);if(!f)return;
+ var ctx=f.ctx,W=f.w,H=f.h;
+ ctx.fillStyle=colors['--scope'];ctx.fillRect(0,0,W,H);
+ var msgY=H*.225,msgA=H*.095,carY=H*.705,carA=H*.185,split=H*.39;
+ var left=12,right=W-12,pw=right-left;
+ function X(x){return left+x*pw;}
+
+ if(state.mode==='P2'){
+   var first=Math.floor(scroll*SYMBOLS/4),last=Math.floor((scroll+1)*SYMBOLS/4);
+   for(var sl=first;sl<=last;sl++){
+     var sx=(sl*4/SYMBOLS-scroll),ex=((sl+1)*4/SYMBOLS-scroll);
+     var x1=X(Math.max(0,sx)),x2=X(Math.min(1,ex));
+     if(mod(sl,2)===1){ctx.fillStyle=colors['--grid'];ctx.globalAlpha=.48;ctx.fillRect(x1,0,x2-x1,H);ctx.globalAlpha=1;}
+     if(x2-x1>85)text(ctx,'Slot '+(mod(sl,2)+1),(x1+x2)/2,H-13,colors['--muted'],'center',11);
+   }
+ }
+
+ ctx.lineWidth=1;ctx.strokeStyle=colors['--grid'];ctx.setLineDash([]);
+ ctx.beginPath();
+ for(var g=0;g<=10;g++){var gx=X(g/10);ctx.moveTo(gx,0);ctx.lineTo(gx,H);}
+ for(var gy=1;gy<4;gy++){var yy=split+(H-split)*gy/4;ctx.moveTo(0,yy);ctx.lineTo(W,yy);}
+ ctx.moveTo(0,split);ctx.lineTo(W,split);ctx.stroke();
+
+ for(var n=0;n<=WN;n++){
+   var s=sample(n/WN);
+   waveData[n]=s.carrier;msgData[n]=s.message;envData[n]=s.envelope;
+ }
+ var digitalMode=isDigital();
+ text(ctx,state.mode==='CW'?'Message · Morse code “73”':digitalMode?'Message · random dibits':'Message · audio tone '+state.tone+' Hz',left,14,colors['--muted'],'left',12);
+ text(ctx,'Modulated carrier · '+fmt(state.freq)+' MHz',left,split+15,colors['--muted'],'left',12);
+ if(W>480)text(ctx,cyclesFor(state.freq).toFixed(1)+' displayed cycles/screen',right,split+15,colors['--wave'],'right',12);
+
+ if(digitalMode){
+   var sk0=Math.floor(scroll*SYMBOLS),sk1=Math.floor((scroll+1)*SYMBOLS);
+   for(var k=sk0;k<=sk1;k++){
+     var bx=(k/SYMBOLS-scroll),center=(k+.5)/SYMBOLS-scroll;
+     ctx.strokeStyle=colors['--grid'];ctx.lineWidth=1;
+     if(bx>=0&&bx<=1)line(ctx,X(bx),25,X(bx),split);
+     if(center>0.025&&center<.975){
+       var db=dibit(k);
+       text(ctx,db.bits,X(center),35,colors['--text'],'center',12);
+     }
+   }
+   msgY=H*.275;msgA=H*.073;
+ }
+ if(state.mode==='CW'){
+   ctx.fillStyle=colors['--msg'];ctx.strokeStyle=colors['--msg'];ctx.lineWidth=4;ctx.lineCap='round';
+   CW_CHARS.forEach(function(c){text(ctx,c.ch,X((c.start+c.end)/2/CW_TOTAL),38,colors['--text'],'center',17);});
+   ctx.fillStyle=colors['--msg'];
+   CW_ELEMENTS.forEach(function(e){
+     var a=X(e.start/CW_TOTAL),b=X(e.end/CW_TOTAL),y=H*.285;
+     if(e.s==='-'){line(ctx,a+3,y,Math.max(a+3,b-3),y);}
+     else{ctx.beginPath();ctx.arc((a+b)/2,y,3.5,0,TAU);ctx.fill();}
+   });
+ }else{
+   ctx.strokeStyle=colors['--msg'];ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+   for(var m=0;m<=WN;m++){var my=msgY-msgData[m]*msgA;if(m===0)ctx.moveTo(X(0),my);else ctx.lineTo(X(m/WN),my);}
+   ctx.stroke();
+ }
+
+ var showEnv=settings.envelope&&(state.mode==='AM'||state.mode==='CQPSK'||(state.mode==='P2'&&state.dir==='out'));
+ if(showEnv){
+   ctx.strokeStyle=colors['--msg'];ctx.globalAlpha=.65;ctx.lineWidth=1.3;ctx.setLineDash([5,4]);
+   [1,-1].forEach(function(sign){
+     ctx.beginPath();
+     for(var e=0;e<=WN;e++){var ey=carY-sign*envData[e]*carA;if(e===0)ctx.moveTo(X(0),ey);else ctx.lineTo(X(e/WN),ey);}
+     ctx.stroke();
+   });
+   ctx.setLineDash([]);ctx.globalAlpha=1;
+ }
+ ctx.strokeStyle=colors['--wave'];ctx.lineWidth=W<500?1.6:2;ctx.lineJoin='round';ctx.beginPath();
+ for(var q=0;q<=WN;q++){var cy=carY-waveData[q]*carA;if(q===0)ctx.moveTo(X(0),cy);else ctx.lineTo(X(q/WN),cy);}
+ ctx.stroke();
+
+ if(state.mode==='CW'){
+   ctx.strokeStyle=colors['--text'];ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.setLineDash([4,4]);
+   line(ctx,X(cwCursor),split+28,X(cwCursor),H);ctx.setLineDash([]);ctx.globalAlpha=1;
+ }
+}
+
+function spectrumValue(offset){
+ var bin=offset*FN/FS;
+ if(bin< -FN/2||bin>=FN/2)return -80;
+ var lo=Math.floor(bin),fr=bin-lo;
+ var a=specBins[mod(lo,FN)],b=specBins[mod(lo+1,FN)];
+ return a+(b-a)*fr;
+}
+function renderSpectrum(){
+ var f=fit(spectrum);if(!f)return;
+ var ctx=f.ctx,W=f.w,H=f.h;
+ ctx.fillStyle=colors['--scope'];ctx.fillRect(0,0,W,H);
+ var L=39,R=W-12,T=12,B=H-29,pw=R-L,ph=B-T;
+ var MAX=48,MINDB=-60;
+ function X(v){return L+v/MAX*pw;}
+ function Y(db){return T+(Math.max(MINDB,Math.min(0,db))/MINDB)*ph;}
+ ctx.lineWidth=1;
+ for(var db=0;db>=MINDB;db-=20){
+   ctx.strokeStyle=colors['--grid'];line(ctx,L,Y(db),R,Y(db));
+   text(ctx,String(db),L-7,Y(db),colors['--muted'],'right',11);
+ }
+ for(var v=0;v<=MAX;v+=8){
+   ctx.strokeStyle=colors['--grid'];line(ctx,X(v),T,X(v),B);
+   text(ctx,String(v),X(v),B+14,colors['--muted'],v===MAX?'right':v===0?'left':'center',11);
+ }
+ var c=cyclesFor(state.freq);
+ ctx.strokeStyle=colors['--msg'];ctx.setLineDash([4,4]);ctx.globalAlpha=.7;
+ line(ctx,X(c),T,X(c),B);ctx.setLineDash([]);ctx.globalAlpha=1;
+
+ var points=Math.max(100,Math.floor(pw));
+ ctx.beginPath();
+ for(var p=0;p<=points;p++){
+   var freq=p/points*MAX;
+   var val=spectrumValue(freq-c);
+   var x=X(freq),y=Y(val);
+   if(p===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ ctx.strokeStyle=colors['--spec'];ctx.lineWidth=2;ctx.stroke();
+ ctx.lineTo(R,B);ctx.lineTo(L,B);ctx.closePath();
+ ctx.fillStyle=colors['--spec'];ctx.globalAlpha=.16;ctx.fill();ctx.globalAlpha=1;
+}
+
+var lastSpec=0;
+function render(forceSpec){
+ dirty=false;
+ if(view!=='play')return;
+ renderWave();
+ var now=performance.now();
+ if(forceSpec||now-lastSpec>65){computeSpectrum();renderSpectrum();lastSpec=now;}
+}
+
+/* ---------- UI ---------- */
+var toastT=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2800);}
+function dialog(html){
+ var d=$('dlg');$('dlgBody').innerHTML=html;$('dlgBtns').innerHTML='';
+ var x=document.createElement('button');x.type='button';x.textContent='Close';x.className='primary';
+ x.onclick=function(){d.close();};$('dlgBtns').appendChild(x);
+ if(!d.open)d.showModal();
+}
+function about(){
+ dialog('<h2 style="margin-top:0">About</h2><p style="margin:0 0 6px"><b>Radio Modulation Playground</b> by lambdadriver<br><span class="small muted" id="aboutVer">Version '+esc(APP_VERSION)+'</span></p><ul id="aboutBody"><li>An interactive way to see how a radio carrier carries sound or digital data.</li><li>The top trace is the message; the bottom trace is the modulated carrier.</li><li>Waveforms and spectra are scaled teaching illustrations. Nothing is transmitted and no sound is played.</li><li>Works completely offline. Theme and hidden-mode settings stay in this browser.</li></ul><p>Some operators still call CQ the old way.</p><p class="small muted">Free software under the GNU GPL v3.</p>');
+}
+
+/* Theme cycle: bright -> dark -> night -> dark -> bright. */
+var THEMES=['light','dark','night'];
+var THEME_NAME={light:'bright mode',dark:'dark mode',night:'night-vision mode'};
+var THEME_META={light:'#ffffff',dark:'#0f1419',night:'#000000'};
+function nextTheme(c,dir){
+ var i=THEMES.indexOf(c);if(i<0)i=1;dir=dir===-1?-1:1;
+ if(i===0)dir=1;else if(i===THEMES.length-1)dir=-1;
+ return {t:THEMES[i+dir],dir:(i+dir===0)?1:(i+dir===THEMES.length-1)?-1:dir};
+}
+function applyTheme(){
+ var de=document.documentElement,b=$('btnTheme');
+ var t=THEMES.indexOf(settings.theme)>=0?settings.theme:'dark';
+ de.setAttribute('data-theme',t);
+ de.setAttribute('data-night',settings.nightColor==='green'?'green':'red');
+ var nx=nextTheme(t,settings.themeDir).t;
+ b.innerHTML=nx==='night'?'&#9673;':nx==='dark'?'&#9790;':'&#9728;';
+ b.title='Switch to '+THEME_NAME[nx];
+ b.setAttribute('aria-label','Theme: '+THEME_NAME[t]+'. Switch to '+THEME_NAME[nx]);
+ $('metaTheme').setAttribute('content',THEME_META[t]);
+ de.classList.toggle('field',!!settings.fieldMode);
+ $('optField').checked=!!settings.fieldMode;
+ $('optEnvelope').checked=!!settings.envelope;
+ document.querySelectorAll('[data-night-color]').forEach(function(e){e.setAttribute('aria-pressed',String(e.dataset.nightColor===settings.nightColor));});
+ refreshColors();dirty=true;
+}
+$('btnTheme').onclick=function(){
+ var cur=document.documentElement.getAttribute('data-theme');
+ var n=nextTheme(cur,settings.themeDir);
+ settings.theme=n.t;settings.themeDir=n.dir;save();applyTheme();render(true);
+};
+document.querySelectorAll('[data-night-color]').forEach(function(b){
+ b.onclick=function(){
+   settings.nightColor=b.dataset.nightColor;save();applyTheme();render(true);
+   if(settings.theme!=='night')toast('Night vision color set to '+settings.nightColor+'. Use the theme button for night vision.');
+ };
+});
+$('optField').onchange=function(){settings.fieldMode=this.checked;save();applyTheme();render(true);};
+$('optEnvelope').onchange=function(){settings.envelope=this.checked;save();render(true);};
+
+var VIEW_TITLE={play:'Radio Modulation Playground',help:'Help'};
+function show(v){
+ view=v;
+ $('viewPlay').classList.toggle('hidden',v!=='play');
+ $('viewHelp').classList.toggle('hidden',v!=='help');
+ $('navActions').classList.toggle('hidden',v!=='play');
+ document.querySelectorAll('#mainTabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.view===v));});
+ $('title').textContent=VIEW_TITLE[v];
+ window.scrollTo(0,0);
+ if(v==='play')render(true);
+}
+document.querySelectorAll('#mainTabs button').forEach(function(b){b.onclick=function(){show(b.dataset.view);};});
+$('btnHome').onclick=function(){show('play');};
+['btnAbout','btnAboutHeader','btnHelpAbout'].forEach(function(id){$(id).onclick=about;});
+
+PRESETS.forEach(function(p){
+ var b=document.createElement('button');b.type='button';b.dataset.freq=String(p[0]);
+ b.innerHTML=esc(String(p[0]))+'<small>'+esc(p[1])+'</small>';
+ b.setAttribute('aria-label',p[0]+' MHz, '+p[1]);
+ b.onclick=function(){state.freq=p[0];sync();render(true);};
+ $('presets').appendChild(b);
+});
+document.querySelectorAll('[data-mode]').forEach(function(b){
+ b.onclick=function(){
+   if(b.dataset.mode==='CW'&&!settings.cwUnlocked)return;
+   state.mode=b.dataset.mode;sync();render(true);
+ };
+});
+document.querySelectorAll('[data-dir]').forEach(function(b){
+ b.onclick=function(){state.dir=b.dataset.dir;sync();render(true);};
+});
+$('freq').oninput=function(){
+ var v=Number(this.value);state.freq=v<=0?FMIN:v>=100000?FMAX:Math.round(FMIN*Math.pow(FMAX/FMIN,v/100000)*1000)/1000;
+ sync();render(true);
+};
+$('depth').oninput=function(){
+ var v=Number(this.value);
+ if(state.mode==='FM')state.fm=v/100*5;
+ else if(state.mode==='AM')state.am=v;
+ sync();render(true);
+};
+$('tone').oninput=function(){state.tone=Number(this.value);sync();render(true);};
+$('speed').oninput=function(){state.speed=Number(this.value);sync();};
+$('btnNewData').onclick=function(){state.seed++;resetData();sync();render(true);toast('New random dibits');};
+
+function sync(){
+ if(state.mode==='CW'&&!settings.cwUnlocked)state.mode='FM';
+ var f=state.freq;
+ $('freq').value=String(Math.round(norm(f)*100000));
+ $('freqDisplay').textContent=fmt(f);
+ $('freq').setAttribute('aria-valuetext',fmt(f)+' MHz');
+ $('scaleReadout').textContent=cyclesFor(f).toFixed(1)+' carrier cycles across the display.';
+ document.querySelectorAll('#presets button').forEach(function(b){b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.freq)-f)<1e-8));});
+ document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode));});
+ document.querySelectorAll('[data-dir]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.dir===state.dir));});
+ $('btnCW').classList.toggle('hidden',!settings.cwUnlocked);
+ $('tower').classList.toggle('hidden',state.mode!=='CW');
+
+ var analog=state.mode==='FM'||state.mode==='AM';
+ $('analogControls').classList.toggle('hidden',!analog);
+ $('digitalControls').classList.toggle('hidden',!isDigital());
+ $('p2Controls').classList.toggle('hidden',state.mode!=='P2');
+ $('depthLabel').textContent=state.mode==='AM'?'AM modulation depth':'FM deviation';
+ $('depth').value=String(Math.round(state.mode==='AM'?state.am:state.fm/5*100));
+ $('depthOut').textContent=state.mode==='AM'?state.am+'%':'±'+state.fm.toFixed(2)+' kHz';
+ $('tone').value=String(state.tone);$('toneOut').textContent=state.tone+' Hz';
+ $('speed').value=String(state.speed);$('speedOut').textContent=state.speed+'×';
+
+ var band=lookup(f);
+ $('bandName').textContent=band.name;$('bandRange').textContent=band.range;$('bandDetail').textContent=band.detail;
+ var info=MODES[state.mode],facts=[];
+ $('infoTitle').textContent=info.title;$('infoTag').textContent=info.tag;$('infoText').textContent=info.text;
+ $('infoNote').textContent=info.note;
+ if(state.mode==='FM')facts=[['Deviation','±'+state.fm.toFixed(2)+' kHz'],['Audio tone',state.tone+' Hz'],['Carson estimate',(2*(state.fm+state.tone/1000)).toFixed(2)+' kHz']];
+ if(state.mode==='AM')facts=[['Modulation depth',state.am+'%'],['Audio tone',state.tone+' Hz'],['Sideband span',(2*state.tone/1000).toFixed(2)+' kHz']];
+ if(state.mode==='C4FM')facts=[['Symbol rate','4800 symbols/s'],['Data rate','9600 bps'],['Channel','12.5 kHz'],['Deviation','±0.6 / ±1.8 kHz']];
+ if(state.mode==='CQPSK')facts=[['Symbol rate','4800 symbols/s'],['Data rate','9600 bps'],['Channel','12.5 kHz'],['Envelope','Varying']];
+ if(state.mode==='P2'){
+   facts=[['Symbol rate','6000 symbols/s'],['Total data rate','12 kbps'],['Channel','12.5 kHz'],['Per slot','6.25 kHz equivalent']];
+   $('infoNote').textContent=state.dir==='out'?'Showing outbound H-DQPSK: the base station transmits both time slots, and the amplitude varies.':'Showing inbound H-CPM: this radio transmits a constant-envelope burst in slot 1. Slot 2 is blank here to show the other radio’s turn.';
+ }
+ if(state.mode==='CW')facts=[['Message','73'],['7','— — · · ·'],['3','· · · — —']];
+ $('infoFacts').innerHTML=facts.map(function(a){return '<div class="stat">'+esc(a[0])+'<b>'+esc(a[1])+'</b></div>';}).join('');
+ var modeName=state.mode==='P2'?(state.dir==='out'?'Phase 2 · H-DQPSK':'Phase 2 · H-CPM'):state.mode;
+ $('waveMode').textContent=modeName;
+ $('specChip').textContent=state.mode==='CW'?'FFT · keyed carrier':'FFT';
+ $('specNote').textContent=state.mode==='CW'?'FFT of the carrier at the dashed marker. The spectrum appears when the carrier is on and disappears when it is off.':'FFT of the stylized signal. Dashed line marks the carrier. Horizontal axis: displayed cycles per screen, not actual RF bandwidth.';
+ $('motionNote').textContent=motion.matches?'Animation slowed for reduced motion.':'';
+ updatePlay();dirty=true;
+}
+function updatePlay(){
+ $('btnPlay').innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play';
+ $('tickState').textContent=(playing?'Playing':'Paused')+' · '+(state.mode==='P2'?'P25 Phase 2':state.mode)+' · '+fmt(state.freq)+' MHz';
+}
+$('btnPlay').onclick=function(){playing=!playing;updatePlay();render(true);};
+$('btnReset').onclick=function(){
+ state=Object.assign({},defaults);resetData();scroll=0;carrierClock=0;cwCursor=.02;
+ sync();render(true);toast('Controls reset');
+};
+$('btnResetAdvanced').onclick=function(){$('btnReset').click();};
+$('btnResetHidden').onclick=function(){
+ settings.cwUnlocked=false;save();clearMorse();
+ if(state.mode==='CW')state.mode='FM';
+ sync();render(true);toast('Hidden mode reset');
+};
+document.addEventListener('keydown',function(e){
+ if(e.code==='Space'&&view==='play'&&!$('dlg').open&&!/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(e.target.tagName)){
+   e.preventDefault();$('btnPlay').click();
+ }
+});
+
+/* ---------- Hidden CW mode: key CQ (-.-. --.-) on the waveform ---------- */
+var TARGET='-.-./--.-';
+var keySeq='',keyDown=null,keyLast=0,keyTimer=null;
+function showMorse(){
+ var strip=$('morseStrip');
+ strip.innerHTML=keySeq.split('').map(function(c){return '<i class="'+(c==='-'?'dah':c==='/'?'gap':'dit')+'"></i>';}).join('');
+ strip.classList.toggle('show',keySeq.length>0);
+}
+function clearMorse(){
+ clearTimeout(keyTimer);keyTimer=null;keySeq='';keyDown=null;keyLast=0;showMorse();
+}
+function unlockCW(){
+ settings.cwUnlocked=true;save();
+ state.mode='CW';sync();render(true);
+ toast('73 — you found the CW mode.');
+}
+wave.addEventListener('pointerdown',function(e){
+ if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)||keyDown)return;
+ var now=performance.now();
+ clearTimeout(keyTimer);
+ if(keySeq&&now-keyLast>=3000){keySeq='';}
+ keyDown={id:e.pointerId,start:now,gap:keySeq?now-keyLast:0};
+ try{wave.setPointerCapture(e.pointerId);}catch(err){}
+});
+wave.addEventListener('pointerup',function(e){
+ if(!keyDown||e.pointerId!==keyDown.id)return;
+ var now=performance.now(),d=keyDown;keyDown=null;
+ var symbol=now-d.start>250?'-':'.';
+ var next=keySeq;
+ if(next&&d.gap>=700)next+='/';
+ next+=symbol;
+ if(next===TARGET){clearMorse();unlockCW();return;}
+ if(TARGET.indexOf(next)!==0){
+   // Start a fresh attempt with this press if it can begin a C.
+   next=symbol==='-'?'-':'';
+ }
+ keySeq=next;keyLast=now;showMorse();
+ clearTimeout(keyTimer);
+ keyTimer=setTimeout(clearMorse,3000);
+});
+wave.addEventListener('pointercancel',function(){clearMorse();});
+wave.addEventListener('contextmenu',function(e){e.preventDefault();});
+
+/* ---------- Animation and sizing ---------- */
+function advance(dt){
+ var factor=state.speed*(motion.matches ? .25 : 1);
+ var delta=Math.max(0,dt)*scrollSpeed(state.freq)*factor;
+ scroll+=delta;
+ carrierClock=(carrierClock+delta*cyclesFor(state.freq))%1;
+ if(state.mode==='CW'){
+   cwCursor=(cwCursor+Math.max(0,dt)*.16*factor)%1;
+ }
+}
+var lastFrame=null;
+function frame(now){
+ var dt=lastFrame===null?0:Math.min(.1,(now-lastFrame)/1000);
+ lastFrame=now;
+ if(view==='play'&&!document.hidden){
+   if(playing){advance(dt);render(false);}
+   else if(dirty)render(true);
+ }
+ requestAnimationFrame(frame);
+}
+function changedMotion(){sync();render(true);}
+if(motion.addEventListener)motion.addEventListener('change',changedMotion);
+else if(motion.addListener)motion.addListener(changedMotion);
+
+function onResize(){if(view==='play')render(true);}
+if(window.ResizeObserver){
+ var ro=new ResizeObserver(onResize);ro.observe(wave);ro.observe(spectrum);
+}
+window.addEventListener('resize',onResize);
+function watchDpr(){
+ var mq=window.matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)');
+ function handler(){onResize();watchDpr();}
+ if(mq.addEventListener)mq.addEventListener('change',handler,{once:true});
+}
+watchDpr();
+
+/* Arrange the shared cards into two independent desktop columns. */
+(function arrange(){
+ var layout=document.querySelector('.layout');
+ var left=document.createElement('div'),right=document.createElement('div');
+ left.className='column';right.className='column';
+ ['.area-controls','.area-mod','.area-band'].forEach(function(s){left.appendChild(layout.querySelector(s));});
+ ['.area-wave','.area-spec','.area-info'].forEach(function(s){right.appendChild(layout.querySelector(s));});
+ layout.appendChild(left);layout.appendChild(right);
+})();
+
+$('bandTable').innerHTML='<thead><tr><th>Frequency (MHz)</th><th>Typical use</th></tr></thead><tbody>'+
+ BANDS.map(function(b){return '<tr><td>'+b.lo+'–'+b.hi+'</td><td>'+esc(b.name)+'</td></tr>';}).join('')+
+ '</tbody><tr><td colspan="2">NOAA Weather Radio: '+NOAA.map(function(f){return f.toFixed(3);}).join(', ')+' MHz</td></tr>';
+document.querySelectorAll('.appver').forEach(function(e){e.textContent=APP_VERSION;});
+applyTheme();sync();render(true);
+requestAnimationFrame(frame);
+
+/* Read-only inspection and deterministic sampling for browser tests. */
+window.RadioPlayground={
+ snapshot:function(){return {state:Object.assign({},state),playing:playing,scroll:scroll,carrierClock:carrierClock,cwCursor:cwCursor,morse:keySeq,unlocked:!!settings.cwUnlocked,cwKey:cwAt(cwCursor)};},
+ waveform:function(){return Array.from(waveData);},
+ spectrum:function(){return Array.from(specBins);},
+ lookup:lookup,
+ refresh:function(){render(true);}
+};
+})();
+
+</script>
+</body>
+</html>
