@@ -21,7 +21,7 @@
     <div class="layout">
       <section class="card area-controls" aria-label="Controls">
         <h2>1. Carrier frequency</h2>
-        <div class="freqReadout"><output id="freqDisplay" for="freq">155</output><span>MHz</span></div>
+        <div class="freqReadout"><output id="freqDisplay" for="freq">155.7525</output><span>MHz</span></div>
         <label for="freq" class="sr">Carrier frequency</label>
         <input type="range" id="freq" min="0" max="100000" step="1" value="0">
         <div class="scale"><span>30 MHz</span><span>100</span><span>300</span><span>1 GHz</span></div>
@@ -34,8 +34,7 @@
         <div class="mods" id="mods" role="group" aria-label="Modulation">
           <button data-mode="FM" aria-pressed="true">FM<small>Analog</small></button>
           <button data-mode="AM" aria-pressed="false">AM<small>Analog</small></button>
-          <button data-mode="C4FM" aria-pressed="false">C4FM<small>P25 Phase 1</small></button>
-          <button data-mode="CQPSK" aria-pressed="false">CQPSK<small>P25 Phase 1 LSM</small></button>
+          <button data-mode="C4FM" class="wide" aria-pressed="false">C4FM<small>P25 Phase 1</small></button>
           <button data-mode="P2" class="wide" aria-pressed="false">P25 Phase 2<small>H-DQPSK / H-CPM TDMA</small></button>
           <button data-mode="CW" id="btnCW" class="wide cwButton hidden" aria-pressed="false">CW<small>Hidden mode unlocked</small></button>
         </div>
@@ -67,8 +66,8 @@
           <div class="legend"><span class="keyMsg">Message</span><span class="keyCarrier">Modulated carrier</span></div>
         </div>
         <div class="scopeWrap">
-          <canvas id="wave" aria-label="Message signal and modulated carrier waveform" role="img"></canvas>
-          <div id="morseStrip" aria-hidden="true"></div>
+          <canvas id="wave" tabindex="0" draggable="false" aria-label="Message signal and modulated carrier waveform" role="img"></canvas>
+          <div id="keyFlash" aria-hidden="true"></div><div id="morseStrip" aria-hidden="true"></div>
           <div id="tower" class="hidden" aria-label="Radio tower with blinking beacon" role="img">
             <svg viewBox="0 0 64 100" aria-hidden="true">
               <circle class="beaconGlow" cx="32" cy="10" r="9"/>
@@ -103,14 +102,13 @@
         <p id="infoText"></p>
         <div class="stats facts" id="infoFacts"></div>
         <p class="hint" id="infoNote"></p>
-        <p class="compare">CQPSK (LSM) and C4FM are both P25 <b>Phase 1</b>. P25 <b>Phase 2</b> is a separate two-slot TDMA system using H-DQPSK outbound and H-CPM inbound.</p>
+        <p class="compare">C4FM is P25 <b>Phase 1</b>. P25 <b>Phase 2</b> is a separate two-slot TDMA system using H-DQPSK outbound and H-CPM inbound.</p>
       </section>
     </div>
 
     <details class="card" id="advCard">
       <summary>Advanced</summary>
-      <label class="toggle"><input type="checkbox" id="optField"><span>Big-button field mode<span class="small">Gloves-friendly controls.</span></span></label>
-      <label class="toggle"><input type="checkbox" id="optEnvelope" checked><span>Show envelope<span class="small">Dashed outline for AM, CQPSK and H-DQPSK.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="optEnvelope" checked><span>Show envelope<span class="small">Dashed outline for AM and H-DQPSK.</span></span></label>
       <div class="toggle" style="align-items:center"><label for="optNightColor" style="margin:0;font-size:16px;color:var(--text)">Night vision color</label><div class="seg" role="group" aria-label="Night vision color" id="nightColors"><button data-night-color="red" aria-pressed="true">Red</button><button data-night-color="green" aria-pressed="false">Green</button></div></div>
       <div class="control">
         <div class="controlHead"><label for="speed">Animation speed</label><output id="speedOut" for="speed">1×</output></div>
@@ -125,7 +123,7 @@
       <h2>Quick start</h2>
       <ol class="fcl">
         <li>Choose a carrier frequency by moving the slider or tapping a preset.</li>
-        <li>Pick FM, AM, C4FM, CQPSK or P25 Phase 2.</li>
+        <li>Pick FM, AM, C4FM or P25 Phase 2.</li>
         <li>Pause whenever you want to study the picture. Controls still update the picture while paused.</li>
       </ol>
     </div>
@@ -145,7 +143,6 @@
         <thead><tr><th>Mode</th><th>System</th><th>Symbol rate</th><th>Data rate</th></tr></thead>
         <tbody>
           <tr><td>C4FM</td><td>Phase 1, 4-level FSK</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
-          <tr><td>CQPSK (LSM)</td><td>Phase 1, linear simulcast</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
           <tr><td>H-DQPSK / H-CPM</td><td>Phase 2, 2-slot TDMA</td><td>6000 symbols/s</td><td>12 kbps total</td></tr>
         </tbody>
       </table></div>
@@ -155,7 +152,7 @@
       <ul class="fcl">
         <li>The display is scaled for visibility. Carrier cycles and animation speed increase with the logarithm of the selected frequency. These are teaching illustrations, not measurements or exact P25 pulse shapes.</li>
         <li>The theme button cycles bright → dark → night vision → dark → bright. Choose red or green night vision under Advanced.</li>
-        <li>Use Tab to move between controls. Arrow keys adjust a focused slider. Space starts or pauses when focus is not on another control.</li>
+        <li>Use Tab to move between controls. Arrow keys adjust a focused slider. Space starts or pauses when focus is on the page background.</li>
         <li>If your device requests reduced motion, the animation runs more slowly.</li>
         <li>No sound plays and no radio signal is transmitted.</li>
       </ul>

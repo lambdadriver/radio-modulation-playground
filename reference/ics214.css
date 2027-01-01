@@ -95,30 +95,30 @@ footer.by{text-align:center;color:var(--muted);font-size:12px;padding:16px 0 28p
 .lastline b{color:var(--text)}
 .endrow{display:flex;justify-content:flex-end;margin-top:6px}
 .endrow button{min-height:40px;font-size:14px}
-html.field .endrow button{min-height:56px;font-size:17px}
+
 #aboutBody{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 #aboutBody li{margin:3px 0}
-/* ---------- FIELD MODE: gloves-friendly ---------- */
-html.field{--tap:64px}
-html.field body{font-size:19px}
-html.field label{font-size:15px}
-html.field button{font-size:18px;border-width:2px}
-html.field .qa .nowbtn{min-width:120px;font-size:24px}
-html.field .qa .addrow button{min-width:130px;font-size:24px}
-html.field .qa .times{grid-template-columns:minmax(0,1fr) 130px auto}
-html.field .qa .addrow textarea{min-height:96px;font-size:20px}
-html.field input,html.field select,html.field textarea{font-size:19px}
-html.field input[type="checkbox"]{width:30px!important;height:30px!important;min-height:30px!important}
-html.field .entries .e .acts button{min-width:64px;padding:0 14px}
-html.field nav.tabs button{font-size:17px}
-@media (max-width:600px){
-  html.field .qa .times{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  html.field .qa .times>div:first-child{grid-column:1 / -1}
-  html.field .qa .nowbtn{min-width:0;font-size:22px}
-  html.field .qa .addrow{flex-direction:column}
-  html.field .qa .addrow button{min-height:72px;width:100%}
-  html.field .entries .e{grid-template-columns:80px 1fr}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .toggle{display:flex;gap:12px;align-items:flex-start;margin:10px 0;font-weight:600;color:var(--text);font-size:16px}
 .toggle input{width:26px;height:26px;min-height:26px;flex:0 0 auto;margin-top:2px}
 .toggle.sub{margin-left:38px}
@@ -129,7 +129,7 @@ html.field nav.tabs button{font-size:17px}
 /* last-event ticker: very top of the app, one line */
 .ticker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:20px;padding:3px 12px;color:var(--muted);border-bottom:1px solid var(--line);max-width:1100px;margin:0 auto}
 .ticker b{color:var(--text)}
-html.field .ticker{font-size:16px;line-height:24px}
+
 /* Easter egg menu (About) */
 #aboutVer{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #eggMenu{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
@@ -294,14 +294,14 @@ html[data-theme="night"][data-night="green"]{
 html[data-theme="dark"] .pmk.p1,html[data-theme="dark"] .entries .e .prim.p1{color:#6cb4ff}html[data-theme="dark"] .pmk.p2,html[data-theme="dark"] .entries .e .prim.p2{color:#ffb340}html[data-theme="dark"] .pmk.p3,html[data-theme="dark"] .entries .e .prim.p3{color:#ff6b5e}
 .entries .e .prim{min-height:28px;min-width:28px;padding:0 4px;margin:0 6px 0 0;border:none;background:transparent;font-weight:900;font-size:15px;line-height:20px;border-radius:6px;letter-spacing:.04em}
 .entries .e .prim.p0{color:var(--muted);opacity:.3}
-html.field .entries .e .prim{min-height:40px;min-width:40px;font-size:19px}
+
 .qa .qbtns{display:flex;gap:8px;align-items:stretch}
 .qa .qbtns button{font-size:16px}
 .qa .qbtns .pribtn{min-width:52px;padding:0 8px;font-size:18px}
 .qa .qbtns .pribtn.on{border-width:2px}
 .qa .qbtns #btnInt{display:inline-flex;align-items:center;gap:5px;padding:0 12px}
 .qa .qbtns #btnAdd{min-width:96px;font-size:18px}
-html.field .qa .qbtns .pribtn,html.field .qa .qbtns #btnInt{font-size:20px}
+
 @media (max-width:600px){.qa .addrow{flex-wrap:wrap}.qa .addrow textarea{flex:1 1 100%}.qa .qbtns{flex:1 1 100%}.qa .qbtns #btnAdd{flex:1 1 auto}}
 .ibadge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:0 6px;border:1.5px dashed currentColor;border-radius:6px;color:var(--muted);margin-right:6px;vertical-align:1px;line-height:16px;white-space:nowrap}
 .entries .e.internal{background:var(--chip);border-left:3px dashed var(--muted);padding-left:8px;border-radius:6px}
@@ -310,7 +310,7 @@ html.field .qa .qbtns .pribtn,html.field .qa .qbtns #btnInt{font-size:20px}
 .pf button{min-height:34px;min-width:0;padding:0 12px;border-radius:999px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
 .pf button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 .pfcount{font-size:13px;font-weight:700;color:var(--text);margin-left:4px}
-html.field .pf button{min-height:48px;font-size:17px}
+
 @media screen{
   html[data-theme="night"] .pmk.p1,html[data-theme="night"] .entries .e .prim.p1{color:#900000}
   html[data-theme="night"] .pmk.p2,html[data-theme="night"] .entries .e .prim.p2{color:#d01010}

@@ -29,7 +29,6 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--wave);border:3px solid var(--panel);box-shadow:0 0 0 2px var(--wave);margin-top:-10px}
 input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--wave);border:3px solid var(--panel)}
-html.field input[type=range]{height:56px;min-height:56px}
 .scale{display:grid;position:relative;grid-template-columns:1fr;color:var(--muted);font-size:12px;height:20px}
 .scale span{position:relative}
 .scale{display:block}
@@ -63,7 +62,7 @@ button[aria-pressed=true]:not(#btnPlay){background:var(--accent);border-color:va
 .legend .keyCarrier:before{background:var(--wave)}
 .scopeWrap{position:relative}
 canvas{display:block;width:100%;background:var(--scope);border:1px solid var(--line);border-radius:10px}
-#wave{height:350px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wave{height:350px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #spectrum{height:210px}
 .allocation{background:var(--chip);border-left:4px solid var(--wave);border-radius:8px;padding:12px 14px}
 .allocation strong{font-size:18px;color:var(--wave)}
@@ -151,3 +150,28 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
  header.bar #btnHome{display:none}
 }
 #tower{width:46px;height:72px}
+
+.scopeWrap{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.scopeWrap *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wave:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.presets,.navrow ~ section .presets{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.presets button{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 8px;font-size:14px}
+.presetFreq{font-weight:500}
+#morseStrip{left:10px;bottom:10px;z-index:3;gap:10px;padding:10px 14px;min-height:44px;border:2px solid var(--wave);border-radius:10px;background:var(--panel);opacity:1;pointer-events:none;box-shadow:0 3px 14px rgba(0,0,0,.35);max-width:calc(100% - 76px);flex-wrap:wrap}
+#morseStrip i{width:12px;height:12px;border-radius:12px;flex:0 0 auto}
+#morseStrip i.dah{width:32px}
+#morseStrip i.gap{width:10px}
+#morseStrip i.live{background:var(--msg);box-shadow:0 0 10px var(--msg)}
+.keyingLabel{font-size:13px;font-weight:700;color:var(--text)}
+#keyFlash{position:absolute;z-index:2;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--msg);border:3px solid var(--text);box-shadow:0 0 0 8px rgba(255,202,88,.35),0 0 18px var(--msg);pointer-events:none;opacity:0}
+#keyFlash.active{opacity:.95}
+#keyFlash.released{animation:keyFlashOut .35s ease-out forwards}
+@keyframes keyFlashOut{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+#tower,#morseStrip,#keyFlash,#tower *{pointer-events:none}
+@media(max-width:380px){
+ #morseStrip{gap:6px;padding:7px 9px;max-width:calc(100% - 20px)}
+ #morseStrip i{width:9px;height:9px}
+ #morseStrip i.dah{width:22px}
+ .keyingLabel{font-size:11px}
+ .toast{white-space:normal}
+}

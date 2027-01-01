@@ -7,7 +7,7 @@ css = rd('reference/ics214.css').split('\n')
 base = '\n'.join(css[0:258])
 shared = '\n'.join(css[344:])
 head = '''<!DOCTYPE html>
-<!-- Radio Modulation Playground v1.0.0. GPL-3.0. -->
+<!-- Radio Modulation Playground v1.1.0. GPL-3.0. -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">

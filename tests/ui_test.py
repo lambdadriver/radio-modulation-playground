@@ -38,18 +38,57 @@ def position(pg):
     b = pg.locator('#wave').bounding_box()
     return b['x'] + b['width'] * .45, b['y'] + b['height'] * .65
 
-def key(pg, symbols='-.-./--.-'):
+def key(pg, symbols='-.-./--.-', method='mouse', cdp=None):
     x, y = position(pg)
-    pg.mouse.move(x, y)
-    for i, c in enumerate(symbols):
-        if c == '/':
-            pg.wait_for_timeout(820)
+    if method == 'mouse':
+        pg.mouse.move(x, y)
+    elif method == 'keyboard':
+        pg.locator('#wave').focus()
+    dits=[80,130,105,150,95]
+    dahs=[235,390,470,285,540]
+    gaps=[180,320,240,420,150,360]
+    n=0
+    for i,c in enumerate(symbols):
+        if c=='/':
+            pg.wait_for_timeout(680 if method!='mouse' else 1100)
             continue
-        pg.mouse.down()
-        pg.wait_for_timeout(340 if c == '-' else 55)
-        pg.mouse.up()
-        if i < len(symbols)-1 and symbols[i+1] != '/':
-            pg.wait_for_timeout(100)
+        xx=x+(n%3-1)*12
+        yy=y+(n%2)*8
+        if method=='mouse':
+            pg.mouse.move(xx,yy);pg.mouse.down()
+        elif method=='touch':
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':xx,'y':yy,'id':1}]})
+        else:
+            pg.keyboard.down('Space')
+        pg.wait_for_timeout(dahs[n%len(dahs)] if c=='-' else dits[n%len(dits)])
+        if method=='touch' and n%2==0:
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':xx+2,'y':yy+3,'id':1}]})
+        if method=='keyboard' and c=='-':
+            pg.keyboard.down('Space')  # auto-repeat must not add another symbol
+        if method=='mouse':
+            pg.mouse.up()
+        elif method=='touch':
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        else:
+            pg.keyboard.up('Space')
+        n+=1
+        if i<len(symbols)-1 and symbols[i+1]!='/':
+            pg.wait_for_timeout(gaps[(n-1)%len(gaps)])
+
+def reset_hidden(pg):
+    # Use the existing Advanced control rather than changing internal state.
+    was_open=pg.locator('#advCard').evaluate('(e)=>e.open')
+    if not was_open: pg.locator('#advCard summary').click()
+    pg.click('#btnResetHidden')
+    if not was_open: pg.locator('#advCard summary').click()
+
+def topmost(pg):
+    position(pg)
+    return pg.evaluate("""()=>{
+      const w=document.getElementById('wave'),r=w.getBoundingClientRect();
+      const pts=[[.5,.5],[.08,.08],[.92,.08],[.08,.92],[.92,.92]];
+      return pts.every(([x,y])=>document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)===w);
+    }""")
 
 def screenshot(pg, name, full=False):
     if '--screenshots' in sys.argv:
@@ -83,27 +122,22 @@ with sync_playwright() as p:
     check('pause freezes animation', not paused['playing'] and snap(pg)['scroll'] == paused['scroll'])
 
     expected = {
-        45:'VHF low band public safety and business',
-        52.525:'6 m ham (amateur radio)',
-        98.1:'FM broadcast',
-        121.5:'Aviation',
         146.52:'2 m ham (amateur radio)',
-        155:'VHF high band public safety and business',
-        162.55:'NOAA Weather Radio',
-        223.5:'1.25 m ham (amateur radio)',
-        440:'70 cm ham (amateur radio)',
-        460:'UHF business and public safety',
-        490:'UHF TV / T-band',
-        760:'FirstNet Band 14',
-        770:'700 MHz public safety narrowband',
-        851:'800 MHz public safety and SMR',
-        915:'33 cm ham (amateur radio)'
+        154.010:'VHF high band public safety and business',
+        154.265:'VHF high band public safety and business',
+        155.400:'VHF high band public safety and business',
+        155.7525:'VHF high band public safety and business',
+        162.550:'NOAA Weather Radio',
+        453.2125:'UHF business and public safety',
+        769.24375:'700 MHz public safety narrowband',
+        851.0125:'800 MHz public safety and SMR',
+        851.450:'800 MHz public safety and SMR'
     }
     check('all preset chips covered', pg.locator('#presets button').count() == len(expected))
     for f, name in expected.items():
-        keystr = format(f, 'g')
+        keystr = format(f, '.10g')
         preset(pg, keystr)
-        ok = snap(pg)['state']['freq'] == f and pg.inner_text('#bandName') == name and pg.inner_text('#freqDisplay') == keystr
+        ok = snap(pg)['state']['freq'] == f and pg.inner_text('#bandName') == name and pg.inner_text('#freqDisplay') == keystr and '—' in pg.inner_text('#bandDetail')
         check(f'preset {keystr} MHz → {name}', ok, '' if ok else pg.inner_text('#bandName'))
 
     bands = [
@@ -124,7 +158,7 @@ with sync_playwright() as p:
     actual = pg.evaluate('(fs)=>fs.map(f=>RadioPlayground.lookup(f).name)', [f for f,_ in bands])
     check('band boundaries and fallback', actual == [n for _,n in bands], [(f,a,n) for (f,n),a in zip(bands,actual) if a != n])
 
-    for m in ['FM','AM','C4FM','CQPSK','P2']:
+    for m in ['FM','AM','C4FM','P2']:
         mode(pg,m)
         check(f'{m} button selects mode', snap(pg)['state']['mode']==m and pg.locator(f'[data-mode="{m}"]').get_attribute('aria-pressed')=='true')
         counts=[]
@@ -141,7 +175,7 @@ with sync_playwright() as p:
     pg.keyboard.press('ArrowLeft')
     check('frequency slider keyboard control', snap(pg)['state']['freq']<before)
 
-    preset(pg,155)
+    preset(pg,'155.7525')
     for m in ['FM','AM']:
         mode(pg,m)
         set_slider(pg,'depth',0)
@@ -167,7 +201,7 @@ with sync_playwright() as p:
     check('Phase 2 outbound H-DQPSK', snap(pg)['state']['dir']=='out' and difference(inbound,wave(pg))>.1 and 'H-DQPSK' in pg.inner_text('#infoNote'))
 
     pg.click('#btnReset')
-    check('reset controls', snap(pg)['state']['mode']=='FM' and snap(pg)['state']['freq']==155)
+    check('reset controls', snap(pg)['state']['mode']=='FM' and snap(pg)['state']['freq']==155.7525)
 
     # Measure animation at low and high frequencies.
     rates=[]
@@ -183,9 +217,7 @@ with sync_playwright() as p:
     mode(pg,'AM')
     pg.click('#btnResetAdvanced')
     check('advanced reset controls',snap(pg)['state']['mode']=='FM')
-    pg.check('#optField')
-    check('field mode', 'field' in (pg.locator('html').get_attribute('class') or ''))
-    pg.uncheck('#optField')
+    check('removed controls and modes are absent',pg.locator('#optField,[data-mode="CQPSK"],html.field').count()==0 and not any(t in pg.content().lower() for t in ['cqpsk','simulcast','fieldmode','big-button']))
     mode(pg,'AM')
     before=pg.locator('#wave').evaluate('(c)=>c.toDataURL()')
     pg.uncheck('#optEnvelope')
@@ -202,7 +234,7 @@ with sync_playwright() as p:
         cycle.append(pg.locator('html').get_attribute('data-theme'))
         if expected_theme=='night':
             check('green night-vision rendering', pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--text').trim()")=='#1bb81b')
-            mode(pg,'CQPSK');preset(pg,851)
+            mode(pg,'P2');preset(pg,'851.0125')
             screenshot(pg,'05-night-green.png')
     check('theme cycle',cycle==['night','dark','light','dark'],cycle)
     pg.click('#btnTheme')
@@ -217,7 +249,7 @@ with sync_playwright() as p:
             pg.click('[data-view="help"]')
             check('Help tab and band table',pg.locator('#viewHelp').is_visible() and pg.locator('#bandTable tr').count()>15)
         pg.click('#'+ident)
-        check(f'About via {ident}',pg.locator('#dlg').is_visible() and 'Some operators still call CQ the old way.' in pg.inner_text('#dlg'))
+        check(f'About via {ident}',pg.locator('#dlg').is_visible() and 'Some operators still call CQ the old way, right on the scope.' in pg.inner_text('#dlg') and 'Sources: RadioReference, NIFOG' in pg.inner_text('#dlg'))
         pg.click('#dlgBtns button')
     pg.click('#btnHome')
     check('home returns to playground',pg.locator('#viewPlay').is_visible())
@@ -233,23 +265,63 @@ with sync_playwright() as p:
 
     key(pg,'....')
     check('incorrect Morse does not unlock',not snap(pg)['unlocked'])
-    pg.wait_for_timeout(3100)
+    pg.wait_for_timeout(4200)
     check('Morse feedback resets after inactivity',snap(pg)['morse']=='' and not pg.locator('#morseStrip').is_visible())
 
-    key(pg,'-.-.--.-')
-    check('CQ without letter break does not unlock',not snap(pg)['unlocked'])
-    pg.wait_for_timeout(3100)
+    key(pg,'-.-.--.-'[:-2])
+    check('incomplete CQ does not unlock',not snap(pg)['unlocked'])
+    pg.wait_for_timeout(4200)
 
     key(pg,'-.-./')
     check('partial CQ does not unlock',not snap(pg)['unlocked'])
-    pg.wait_for_timeout(3100)
+    pg.wait_for_timeout(4200)
     key(pg,'--.-')
     check('expired partial attempt is discarded',not snap(pg)['unlocked'])
-    pg.wait_for_timeout(3100)
+    pg.wait_for_timeout(4200)
+
+    x,y=position(pg)
+    check('desktop canvas center is topmost',topmost(pg))
+    pg.mouse.move(x,y)
+    css=pg.locator('#wave').evaluate("""e=>{const s=getComputedStyle(e);return {cursor:s.cursor,touch:s.touchAction,select:s.userSelect}}""")
+    check('canvas cursor and touch/selection styles',css=={'cursor':'pointer','touch':'none','select':'none'},css)
+    pg.mouse.down()
+    flash=pg.evaluate("""()=>{const f=document.getElementById('keyFlash'),s=document.getElementById('morseStrip');const e=document.elementFromPoint(...(()=>{const r=document.getElementById('wave').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})());return {flash:getComputedStyle(f).opacity,strip:s.classList.contains('show'),live:s.querySelectorAll('.live').length,top:e.id}}""")
+    check('first tap immediately shows feedback',float(flash['flash'])>.8 and flash['strip'] and flash['live']==1 and flash['top']=='wave',flash)
+    pg.wait_for_timeout(300)
+    check('held press feedback changes to dah',pg.locator('#morseStrip .live.dah').count()==1)
+    prevented=pg.locator('#wave').evaluate("""e=>['contextmenu','selectstart','dragstart'].map(t=>!e.dispatchEvent(new Event(t,{bubbles:true,cancelable:true})))""")
+    check('context menu, selection and dragging prevented',all(prevented),prevented)
+    pg.mouse.up()
+    check('release records one dah',snap(pg)['morse']=='-',snap(pg)['morse'])
+
+    # Release outside the canvas, then continue the same attempt.
+    pg.wait_for_timeout(180)
+    box=pg.locator('#wave').bounding_box()
+    pg.mouse.down()
+    pg.mouse.move(box['x']+box['width']+8,y)
+    pg.wait_for_timeout(90)
+    pg.mouse.up()
+    check('release outside canvas records the press',snap(pg)['morse']=='-.',snap(pg)['morse'])
+    reset_hidden(pg)
 
     key(pg,'-.-.')
     check('tap feedback shows dots and dashes',pg.locator('#morseStrip').is_visible() and pg.locator('#morseStrip .dah').count()==2 and pg.locator('#morseStrip .dit').count()==2,snap(pg)['morse'])
-    pg.wait_for_timeout(3100)
+    if '--screenshots' in sys.argv:
+        pg.evaluate("document.getElementById('toast').classList.remove('show')")
+        pg.locator('#waveCard').screenshot(path=str(SHOTS/'08-keying-feedback.png'))
+    pg.wait_for_timeout(3400)
+    check('attempt remains after 3.4 seconds',snap(pg)['morse']=='-.-.',snap(pg)['morse'])
+    reset_hidden(pg)
+
+    key(pg,'-.-.--.-')
+    check('CQ accepted despite missing letter pause',snap(pg)['unlocked'])
+    reset_hidden(pg)
+
+    before_play=snap(pg)['playing']
+    key(pg,method='keyboard')
+    check('keyboard Space on focused canvas unlocks CW',snap(pg)['unlocked'])
+    check('keyboard keying does not toggle playback',snap(pg)['playing']==before_play)
+    reset_hidden(pg)
 
     key(pg)
     check('Morse CQ unlocks CW',snap(pg)['unlocked'] and pg.locator('#btnCW').is_visible() and snap(pg)['state']['mode']=='CW')
@@ -293,7 +365,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width':1280,'height':1000});pg.wait_for_timeout(150)
     pg.click('#btnReset');pg.click('#btnPlay')
     screenshot(pg,'01-desktop-fm.png',True)
-    mode(pg,'C4FM');preset(pg,851)
+    mode(pg,'C4FM');preset(pg,'769.24375')
     screenshot(pg,'02-desktop-c4fm.png')
 
     mobile=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
@@ -301,8 +373,8 @@ with sync_playwright() as p:
     mp=mobile.new_page();monitor(mp);mp.goto(URL);mp.wait_for_timeout(200)
     mp.locator('[data-mode="AM"]').tap()
     check('mobile tap selects modulation',snap(mp)['state']['mode']=='AM')
-    mp.locator('[data-freq="460"]').tap()
-    check('mobile preset tap',snap(mp)['state']['freq']==460)
+    mp.locator('[data-freq="453.2125"]').tap()
+    check('mobile preset tap',snap(mp)['state']['freq']==453.2125)
     check('mobile has no horizontal overflow',mp.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     mp.click('#btnPlay')
     screenshot(mp,'06-mobile.png',True)
@@ -311,14 +383,22 @@ with sync_playwright() as p:
     mp.wait_for_timeout(300)
     x,y=position(mp)
     cdp=mobile.new_cdp_session(mp)
-    for i,ch in enumerate('-.-./--.-'):
-        if ch=='/':
-            mp.wait_for_timeout(820);continue
-        cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
-        mp.wait_for_timeout(340 if ch=='-' else 55)
-        cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-        if i<len('-.-./--.-')-1 and '-.-./--.-'[i+1]!='/':
-            mp.wait_for_timeout(100)
+    check('mobile canvas center is topmost',topmost(mp))
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+    check('first mobile touch immediately shows feedback',mp.locator('#morseStrip').is_visible() and mp.locator('#keyFlash.active').count()==1)
+    mp.wait_for_timeout(100)
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    check('first short mobile touch remains visible',snap(mp)['morse']=='.' and mp.locator('#morseStrip .dit').count()==1)
+    reset_hidden(mp)
+
+    x,y=position(mp)
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+    mp.wait_for_timeout(300)
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchCancel','touchPoints':[]})
+    check('interrupted long touch retains a dah',snap(mp)['morse']=='-',snap(mp)['morse'])
+    reset_hidden(mp)
+
+    key(mp,method='touch',cdp=cdp)
     check('touchscreen Morse CQ unlocks CW',snap(mp)['unlocked'],snap(mp)['morse'])
     if '--screenshots' in sys.argv:
         mp.locator('#wave').evaluate("(e)=>e.scrollIntoView({block:'center'})")
@@ -336,6 +416,17 @@ with sync_playwright() as p:
     rp.wait_for_timeout(800)
     dr=snap(rp)['scroll']-a;dn=snap(np)['scroll']-b
     check('reduced motion slows animation',0<dr<dn*.6,[round(dr,4),round(dn,4)])
+
+    legacy=browser.new_context(viewport={'width':1100,'height':850})
+    lp=legacy.new_page();monitor(lp)
+    lp.add_init_script("localStorage.setItem('radioModulation.settings.v1',JSON.stringify({theme:'light',fieldMode:true,cwUnlocked:true}))")
+    lp.goto(URL);lp.wait_for_timeout(150)
+    check('version 1.1.0 in page and ticker',lp.locator('.appver').all_text_contents()==['1.1.0','1.1.0'])
+    lp.click('#btnAboutHeader')
+    check('version 1.1.0 in About','Version 1.1.0' in lp.inner_text('#dlg'))
+    lp.click('#dlgBtns button')
+    lp.click('#btnTheme')
+    check('old saved settings preserve unlock and remove obsolete mode',snap(lp)['unlocked'] and not lp.evaluate("document.documentElement.classList.contains('field') || 'fieldMode' in JSON.parse(localStorage.getItem('radioModulation.settings.v1'))"))
 
     check('no external network requests',not requests,requests)
     check('no console or page errors',not errors,errors)

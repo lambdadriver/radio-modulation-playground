@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Radio Modulation Playground v1.0.0. GPL-3.0. -->
+<!-- Radio Modulation Playground v1.1.0. GPL-3.0. -->
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -108,30 +108,30 @@ footer.by{text-align:center;color:var(--muted);font-size:12px;padding:16px 0 28p
 .lastline b{color:var(--text)}
 .endrow{display:flex;justify-content:flex-end;margin-top:6px}
 .endrow button{min-height:40px;font-size:14px}
-html.field .endrow button{min-height:56px;font-size:17px}
+
 #aboutBody{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 #aboutBody li{margin:3px 0}
-/* ---------- FIELD MODE: gloves-friendly ---------- */
-html.field{--tap:64px}
-html.field body{font-size:19px}
-html.field label{font-size:15px}
-html.field button{font-size:18px;border-width:2px}
-html.field .qa .nowbtn{min-width:120px;font-size:24px}
-html.field .qa .addrow button{min-width:130px;font-size:24px}
-html.field .qa .times{grid-template-columns:minmax(0,1fr) 130px auto}
-html.field .qa .addrow textarea{min-height:96px;font-size:20px}
-html.field input,html.field select,html.field textarea{font-size:19px}
-html.field input[type="checkbox"]{width:30px!important;height:30px!important;min-height:30px!important}
-html.field .entries .e .acts button{min-width:64px;padding:0 14px}
-html.field nav.tabs button{font-size:17px}
-@media (max-width:600px){
-  html.field .qa .times{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  html.field .qa .times>div:first-child{grid-column:1 / -1}
-  html.field .qa .nowbtn{min-width:0;font-size:22px}
-  html.field .qa .addrow{flex-direction:column}
-  html.field .qa .addrow button{min-height:72px;width:100%}
-  html.field .entries .e{grid-template-columns:80px 1fr}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .toggle{display:flex;gap:12px;align-items:flex-start;margin:10px 0;font-weight:600;color:var(--text);font-size:16px}
 .toggle input{width:26px;height:26px;min-height:26px;flex:0 0 auto;margin-top:2px}
 .toggle.sub{margin-left:38px}
@@ -142,7 +142,7 @@ html.field nav.tabs button{font-size:17px}
 /* last-event ticker: very top of the app, one line */
 .ticker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:20px;padding:3px 12px;color:var(--muted);border-bottom:1px solid var(--line);max-width:1100px;margin:0 auto}
 .ticker b{color:var(--text)}
-html.field .ticker{font-size:16px;line-height:24px}
+
 /* Easter egg menu (About) */
 #aboutVer{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #eggMenu{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
@@ -318,7 +318,6 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--wave);border:3px solid var(--panel);box-shadow:0 0 0 2px var(--wave);margin-top:-10px}
 input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--wave);border:3px solid var(--panel)}
-html.field input[type=range]{height:56px;min-height:56px}
 .scale{display:grid;position:relative;grid-template-columns:1fr;color:var(--muted);font-size:12px;height:20px}
 .scale span{position:relative}
 .scale{display:block}
@@ -352,7 +351,7 @@ button[aria-pressed=true]:not(#btnPlay){background:var(--accent);border-color:va
 .legend .keyCarrier:before{background:var(--wave)}
 .scopeWrap{position:relative}
 canvas{display:block;width:100%;background:var(--scope);border:1px solid var(--line);border-radius:10px}
-#wave{height:350px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wave{height:350px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #spectrum{height:210px}
 .allocation{background:var(--chip);border-left:4px solid var(--wave);border-radius:8px;padding:12px 14px}
 .allocation strong{font-size:18px;color:var(--wave)}
@@ -441,6 +440,31 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 }
 #tower{width:46px;height:72px}
 
+.scopeWrap{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.scopeWrap *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wave:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.presets,.navrow ~ section .presets{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.presets button{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 8px;font-size:14px}
+.presetFreq{font-weight:500}
+#morseStrip{left:10px;bottom:10px;z-index:3;gap:10px;padding:10px 14px;min-height:44px;border:2px solid var(--wave);border-radius:10px;background:var(--panel);opacity:1;pointer-events:none;box-shadow:0 3px 14px rgba(0,0,0,.35);max-width:calc(100% - 76px);flex-wrap:wrap}
+#morseStrip i{width:12px;height:12px;border-radius:12px;flex:0 0 auto}
+#morseStrip i.dah{width:32px}
+#morseStrip i.gap{width:10px}
+#morseStrip i.live{background:var(--msg);box-shadow:0 0 10px var(--msg)}
+.keyingLabel{font-size:13px;font-weight:700;color:var(--text)}
+#keyFlash{position:absolute;z-index:2;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--msg);border:3px solid var(--text);box-shadow:0 0 0 8px rgba(255,202,88,.35),0 0 18px var(--msg);pointer-events:none;opacity:0}
+#keyFlash.active{opacity:.95}
+#keyFlash.released{animation:keyFlashOut .35s ease-out forwards}
+@keyframes keyFlashOut{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+#tower,#morseStrip,#keyFlash,#tower *{pointer-events:none}
+@media(max-width:380px){
+ #morseStrip{gap:6px;padding:7px 9px;max-width:calc(100% - 20px)}
+ #morseStrip i{width:9px;height:9px}
+ #morseStrip i.dah{width:22px}
+ .keyingLabel{font-size:11px}
+ .toast{white-space:normal}
+}
+
 </style>
 </head>
 <body>
@@ -467,7 +491,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
     <div class="layout">
       <section class="card area-controls" aria-label="Controls">
         <h2>1. Carrier frequency</h2>
-        <div class="freqReadout"><output id="freqDisplay" for="freq">155</output><span>MHz</span></div>
+        <div class="freqReadout"><output id="freqDisplay" for="freq">155.7525</output><span>MHz</span></div>
         <label for="freq" class="sr">Carrier frequency</label>
         <input type="range" id="freq" min="0" max="100000" step="1" value="0">
         <div class="scale"><span>30 MHz</span><span>100</span><span>300</span><span>1 GHz</span></div>
@@ -480,8 +504,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
         <div class="mods" id="mods" role="group" aria-label="Modulation">
           <button data-mode="FM" aria-pressed="true">FM<small>Analog</small></button>
           <button data-mode="AM" aria-pressed="false">AM<small>Analog</small></button>
-          <button data-mode="C4FM" aria-pressed="false">C4FM<small>P25 Phase 1</small></button>
-          <button data-mode="CQPSK" aria-pressed="false">CQPSK<small>P25 Phase 1 LSM</small></button>
+          <button data-mode="C4FM" class="wide" aria-pressed="false">C4FM<small>P25 Phase 1</small></button>
           <button data-mode="P2" class="wide" aria-pressed="false">P25 Phase 2<small>H-DQPSK / H-CPM TDMA</small></button>
           <button data-mode="CW" id="btnCW" class="wide cwButton hidden" aria-pressed="false">CW<small>Hidden mode unlocked</small></button>
         </div>
@@ -513,8 +536,8 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
           <div class="legend"><span class="keyMsg">Message</span><span class="keyCarrier">Modulated carrier</span></div>
         </div>
         <div class="scopeWrap">
-          <canvas id="wave" aria-label="Message signal and modulated carrier waveform" role="img"></canvas>
-          <div id="morseStrip" aria-hidden="true"></div>
+          <canvas id="wave" tabindex="0" draggable="false" aria-label="Message signal and modulated carrier waveform" role="img"></canvas>
+          <div id="keyFlash" aria-hidden="true"></div><div id="morseStrip" aria-hidden="true"></div>
           <div id="tower" class="hidden" aria-label="Radio tower with blinking beacon" role="img">
             <svg viewBox="0 0 64 100" aria-hidden="true">
               <circle class="beaconGlow" cx="32" cy="10" r="9"/>
@@ -549,14 +572,13 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
         <p id="infoText"></p>
         <div class="stats facts" id="infoFacts"></div>
         <p class="hint" id="infoNote"></p>
-        <p class="compare">CQPSK (LSM) and C4FM are both P25 <b>Phase 1</b>. P25 <b>Phase 2</b> is a separate two-slot TDMA system using H-DQPSK outbound and H-CPM inbound.</p>
+        <p class="compare">C4FM is P25 <b>Phase 1</b>. P25 <b>Phase 2</b> is a separate two-slot TDMA system using H-DQPSK outbound and H-CPM inbound.</p>
       </section>
     </div>
 
     <details class="card" id="advCard">
       <summary>Advanced</summary>
-      <label class="toggle"><input type="checkbox" id="optField"><span>Big-button field mode<span class="small">Gloves-friendly controls.</span></span></label>
-      <label class="toggle"><input type="checkbox" id="optEnvelope" checked><span>Show envelope<span class="small">Dashed outline for AM, CQPSK and H-DQPSK.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="optEnvelope" checked><span>Show envelope<span class="small">Dashed outline for AM and H-DQPSK.</span></span></label>
       <div class="toggle" style="align-items:center"><label for="optNightColor" style="margin:0;font-size:16px;color:var(--text)">Night vision color</label><div class="seg" role="group" aria-label="Night vision color" id="nightColors"><button data-night-color="red" aria-pressed="true">Red</button><button data-night-color="green" aria-pressed="false">Green</button></div></div>
       <div class="control">
         <div class="controlHead"><label for="speed">Animation speed</label><output id="speedOut" for="speed">1×</output></div>
@@ -571,7 +593,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
       <h2>Quick start</h2>
       <ol class="fcl">
         <li>Choose a carrier frequency by moving the slider or tapping a preset.</li>
-        <li>Pick FM, AM, C4FM, CQPSK or P25 Phase 2.</li>
+        <li>Pick FM, AM, C4FM or P25 Phase 2.</li>
         <li>Pause whenever you want to study the picture. Controls still update the picture while paused.</li>
       </ol>
     </div>
@@ -591,7 +613,6 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
         <thead><tr><th>Mode</th><th>System</th><th>Symbol rate</th><th>Data rate</th></tr></thead>
         <tbody>
           <tr><td>C4FM</td><td>Phase 1, 4-level FSK</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
-          <tr><td>CQPSK (LSM)</td><td>Phase 1, linear simulcast</td><td>4800 symbols/s</td><td>9600 bps</td></tr>
           <tr><td>H-DQPSK / H-CPM</td><td>Phase 2, 2-slot TDMA</td><td>6000 symbols/s</td><td>12 kbps total</td></tr>
         </tbody>
       </table></div>
@@ -601,7 +622,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
       <ul class="fcl">
         <li>The display is scaled for visibility. Carrier cycles and animation speed increase with the logarithm of the selected frequency. These are teaching illustrations, not measurements or exact P25 pulse shapes.</li>
         <li>The theme button cycles bright → dark → night vision → dark → bright. Choose red or green night vision under Advanced.</li>
-        <li>Use Tab to move between controls. Arrow keys adjust a focused slider. Space starts or pauses when focus is not on another control.</li>
+        <li>Use Tab to move between controls. Arrow keys adjust a focused slider. Space starts or pauses when focus is on the page background.</li>
         <li>If your device requests reduced motion, the animation runs more slowly.</li>
         <li>No sound plays and no radio signal is transmitted.</li>
       </ul>
@@ -623,43 +644,44 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.0.0', KEY='radioModulation.settings.v1';
+var APP_VERSION='1.1.0', KEY='radioModulation.settings.v1';
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
-var settings=Object.assign({theme:'dark',themeDir:1,nightColor:'red',fieldMode:false,envelope:true,cwUnlocked:false},saved);
+var settings={theme:'dark',themeDir:1,nightColor:'red',envelope:true,cwUnlocked:false};
+Object.keys(settings).forEach(function(k){if(Object.prototype.hasOwnProperty.call(saved,k))settings[k]=saved[k];});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(e){}}
 var TAU=Math.PI*2, FMIN=30,FMAX=1000;
-var defaults={freq:155,mode:'FM',fm:2.5,am:70,tone:1000,dir:'out',speed:1,seed:1};
+var defaults={freq:155.7525,mode:'FM',fm:2.5,am:70,tone:1000,dir:'out',speed:1,seed:1};
 var state=Object.assign({},defaults);
 var playing=true, dirty=true, view='play', scroll=0, carrierClock=0, cwCursor=0.02;
 var motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 var colors={};
 
 var BANDS=[
- {lo:30,hi:50,name:'VHF low band public safety and business',detail:'Low VHF land mobile radio, also shared with other services.'},
+ {lo:30,hi:50,name:'VHF low band public safety and business',detail:'Low VHF land mobile radio, including some police, fire and other public safety systems. Also shared with other services.'},
  {lo:50,hi:54,name:'6 m ham (amateur radio)',detail:'Amateur radio band used for local and long-distance contacts.'},
  {lo:88,hi:108,name:'FM broadcast',detail:'Wideband FM broadcast radio, typically used for music and talk.'},
  {lo:108,hi:137,name:'Aviation',detail:'Aeronautical navigation and communications.'},
- {lo:144,hi:148,name:'2 m ham (amateur radio)',detail:'Amateur radio band commonly used for repeaters, simplex voice and digital modes.'},
- {lo:150,hi:174,name:'VHF high band public safety and business',detail:'High VHF land mobile radio. NOAA Weather Radio channels lie between 162.400 and 162.550 MHz.'},
+ {lo:144,hi:148,name:'2 m ham (amateur radio)',detail:'Amateur radio band commonly used for repeaters, simplex voice and digital modes. 146.52 MHz is the national FM simplex calling frequency.'},
+ {lo:150,hi:174,name:'VHF high band public safety and business',detail:'High VHF land mobile radio. VCALL10 is a national interoperability calling channel. Wisconsin statewide interoperability channels include MARC, IFERN fire paging and EMS channels. NOAA Weather Radio channels lie between 162.400 and 162.550 MHz.'},
  {lo:222,hi:225,name:'1.25 m ham (amateur radio)',detail:'Amateur radio band used for repeaters, voice and other modes.'},
  {lo:420,hi:450,name:'70 cm ham (amateur radio)',detail:'Amateur radio band shared with other services.'},
- {lo:450,hi:470,name:'UHF business and public safety',detail:'UHF land mobile radio for businesses, public safety and other licensed users.'},
+ {lo:450,hi:470,name:'UHF business and public safety',detail:'UHF land mobile radio for businesses, public safety and other licensed users. Includes the UCALL40 national interoperability calling channel.'},
  {lo:470,hi:512,name:'UHF TV / T-band',detail:'UHF television. Parts of this range have been used by public safety land mobile radio (T-band) in certain US cities; use varies by location.'},
  {lo:758,hi:768,name:'FirstNet Band 14',detail:'Public safety broadband LTE. Lower portion: 758–768 MHz downlink.'},
- {lo:769,hi:775,name:'700 MHz public safety narrowband',detail:'Public safety land mobile radio, including voice systems.'},
+ {lo:769,hi:775,name:'700 MHz public safety narrowband',detail:'Public safety land mobile radio, including voice systems. Includes the 7CALL50 national interoperability calling channel.'},
  {lo:788,hi:798,name:'FirstNet Band 14',detail:'Public safety broadband LTE. Upper portion: 788–798 MHz uplink.'},
  {lo:799,hi:805,name:'700 MHz public safety narrowband',detail:'Public safety land mobile radio, including voice systems.'},
  {lo:806,hi:824,name:'800 MHz public safety and SMR',detail:'Specialized Mobile Radio (SMR) and public safety land mobile systems.'},
- {lo:851,hi:869,name:'800 MHz public safety and SMR',detail:'Specialized Mobile Radio (SMR) and public safety land mobile systems, paired with the lower 800 MHz range.'},
+ {lo:851,hi:869,name:'800 MHz public safety and SMR',detail:'Specialized Mobile Radio (SMR) and public safety land mobile systems, paired with the lower 800 MHz range. Includes 8CALL90 national interoperability and Wisconsin 800 MHz interoperability channels.'},
  {lo:902,hi:928,name:'33 cm ham (amateur radio)',detail:'Amateur radio band shared with other services, including unlicensed devices.'}
 ];
 var NOAA=[162.400,162.425,162.450,162.475,162.500,162.525,162.550];
 function lookup(f){
  for(var i=0;i<NOAA.length;i++){
-   if(Math.abs(f-NOAA[i])<0.000001)return {name:'NOAA Weather Radio',range:NOAA[i].toFixed(3)+' MHz',detail:'National Weather Service weather broadcasts, within the VHF high band (150–174 MHz).'};
+   if(Math.abs(f-NOAA[i])<0.000001)return {name:'NOAA Weather Radio',range:NOAA[i].toFixed(3)+' MHz',detail:'National Weather Service weather broadcasts, within the VHF high band (150–174 MHz). Watch, warning and hazard information is receive-only.'};
  }
  for(var j=0;j<BANDS.length;j++){
    var b=BANDS[j];
@@ -672,17 +694,29 @@ function lookup(f){
  return {name:'Other / mixed allocations',range:'Not listed in this simplified reference',detail:'This frequency is outside the well-known ranges included here.'};
 }
 var PRESETS=[
- [45,'VHF low'],[52.525,'6 m ham'],[98.1,'FM broadcast'],[121.5,'Aviation'],
- [146.52,'2 m ham'],[155,'VHF high'],[162.55,'NOAA weather'],[223.5,'1.25 m ham'],
- [440,'70 cm ham'],[460,'UHF LMR'],[490,'TV / T-band'],[760,'FirstNet'],
- [770,'700 MHz PS'],[851,'800 MHz'],[915,'33 cm ham']
+ [146.52,'2 m ham','National FM simplex calling frequency for amateur radio.'],
+ [154.010,'WI MARC3','Wisconsin statewide interoperability channel MARC3.'],
+ [154.265,'WI IFERN','Wisconsin statewide fire channel IFERN, used for MABAS paging and dispatch.'],
+ [155.400,'WI EMS A','Wisconsin statewide interoperability channel EMS A.'],
+ [155.7525,'VCALL10','VHF national interoperability calling channel.'],
+ [162.550,'WI NOAA','NOAA Weather Radio transmitted in Wisconsin, including Madison and Green Bay.'],
+ [453.2125,'UCALL40','UHF national interoperability calling channel.'],
+ [769.24375,'7CALL50','700 MHz national interoperability primary calling channel (P25).'],
+ [851.0125,'8CALL90','800 MHz national interoperability calling channel.'],
+ [851.450,'WI 8TACRED','Wisconsin statewide 800 MHz interoperability tactical channel.']
 ];
+function lookupWithPreset(f){
+ var b=lookup(f);
+ for(var i=0;i<PRESETS.length;i++){
+   if(Math.abs(f-PRESETS[i][0])<0.000001)return {name:b.name,range:b.range,detail:PRESETS[i][1]+' — '+PRESETS[i][2]+' '+b.detail};
+ }
+ return b;
+}
 
 var MODES={
  FM:{title:'FM — Frequency modulation',tag:'Analog',text:'Continuous frequency variation around the carrier. The message changes how quickly the carrier oscillates, while its amplitude stays constant. Narrowband FM is common in analog public safety.',note:'Bandwidth is approximately 2 × (deviation + highest audio frequency). This control covers narrowband and wideband analog voice; FM broadcast uses much larger deviations.'},
  AM:{title:'AM — Amplitude modulation',tag:'Analog',text:'The amplitude of the carrier varies with the message signal. AM produces a carrier plus upper and lower sidebands. It is common in aviation voice and less common in modern land mobile public safety.',note:'At 0% depth the carrier is unmodulated. At 100% depth the envelope reaches zero at the bottom of each message cycle.'},
  C4FM:{title:'C4FM — P25 Phase 1',tag:'Phase 1',text:'Compatible 4-level FM. Four discrete frequency deviations, ±0.6 kHz and ±1.8 kHz, each represent two bits. The carrier has a constant envelope, meaning its amplitude stays steady.',note:'The illustrated transitions between symbols are simplified. Each pair of labels is a dibit.'},
- CQPSK:{title:'CQPSK (LSM) — P25 Phase 1',tag:'Phase 1',text:'Compatible QPSK, also called linear simulcast modulation. It is used mainly for simulcast, where several transmitters send the same signal on the same frequency. C4FM receivers can receive it.',note:'Unlike C4FM, CQPSK changes both amplitude and phase. The waveform shown is a simplified differential-phase illustration.'},
  P2:{title:'P25 Phase 2 — H-DQPSK / H-CPM',tag:'Phase 2 TDMA',text:'Two-slot TDMA carries two time slots in one 12.5 kHz channel. Each slot is equivalent to 6.25 kHz. Outbound (base station to radio) uses H-DQPSK; inbound (radio to base station) uses H-CPM.',note:''},
  CW:{title:'CW — Continuous wave Morse code',tag:'Hidden mode',text:'Morse code turns a carrier on and off. A dah lasts three times as long as a dit. This carrier is sending “73”, a traditional radio farewell meaning “best regards”.',note:'The dashed marker moves across the message. The spectrum follows the carrier at that marker.'}
 };
@@ -690,8 +724,8 @@ var MODES={
 function norm(f){return Math.log(f/FMIN)/Math.log(FMAX/FMIN);}
 function cyclesFor(f){return 4+26*norm(f);}
 function scrollSpeed(f){return .035+.125*norm(f);}
-function fmt(f){return String(Number(f.toFixed(3)));}
-function isDigital(){return state.mode==='C4FM'||state.mode==='CQPSK'||state.mode==='P2';}
+function fmt(f){return String(Number(f.toFixed(5)));}
+function isDigital(){return state.mode==='C4FM'||state.mode==='P2';}
 
 /* Digital data and cumulative modulation phase. */
 var DIBITS=[
@@ -793,7 +827,7 @@ function sample(x){
    m=cwAt(x);I=m;env=m;
  }else{
    var d=digital(u);m=d.m;
-   if(mode==='CQPSK'||(mode==='P2'&&state.dir==='out')){
+   if((mode==='P2'&&state.dir==='out')){
      var l=linear(d);I=l.i;Q=l.q;env=Math.hypot(I,Q);
    }else{
      var dd=Math.min(c*.32,3.5);
@@ -859,7 +893,7 @@ function baseband(x){
  if(!isDigital())return sample(x);
  var c=cyclesFor(state.freq),u=scroll+x+16,d=digital(u);
  var I=1,Q=0,angle=0,env=1;
- if(state.mode==='CQPSK'||(state.mode==='P2'&&state.dir==='out'))return linear(d);
+ if((state.mode==='P2'&&state.dir==='out'))return linear(d);
  var dd=Math.min(c*.32,3.5);
  angle=TAU*dd*d.integral;
  env=state.mode==='P2'?inboundGate(d.k,d.p):1;
@@ -948,7 +982,7 @@ function renderWave(){
    ctx.stroke();
  }
 
- var showEnv=settings.envelope&&(state.mode==='AM'||state.mode==='CQPSK'||(state.mode==='P2'&&state.dir==='out'));
+ var showEnv=settings.envelope&&(state.mode==='AM'||(state.mode==='P2'&&state.dir==='out'));
  if(showEnv){
    ctx.strokeStyle=colors['--msg'];ctx.globalAlpha=.65;ctx.lineWidth=1.3;ctx.setLineDash([5,4]);
    [1,-1].forEach(function(sign){
@@ -1028,7 +1062,7 @@ function dialog(html){
  if(!d.open)d.showModal();
 }
 function about(){
- dialog('<h2 style="margin-top:0">About</h2><p style="margin:0 0 6px"><b>Radio Modulation Playground</b> by lambdadriver<br><span class="small muted" id="aboutVer">Version '+esc(APP_VERSION)+'</span></p><ul id="aboutBody"><li>An interactive way to see how a radio carrier carries sound or digital data.</li><li>The top trace is the message; the bottom trace is the modulated carrier.</li><li>Waveforms and spectra are scaled teaching illustrations. Nothing is transmitted and no sound is played.</li><li>Works completely offline. Theme and hidden-mode settings stay in this browser.</li></ul><p>Some operators still call CQ the old way.</p><p class="small muted">Free software under the GNU GPL v3.</p>');
+ dialog('<h2 style="margin-top:0">About</h2><p style="margin:0 0 6px"><b>Radio Modulation Playground</b> by lambdadriver<br><span class="small muted" id="aboutVer">Version '+esc(APP_VERSION)+'</span></p><ul id="aboutBody"><li>An interactive way to see how a radio carrier carries sound or digital data.</li><li>The top trace is the message; the bottom trace is the modulated carrier.</li><li>Waveforms and spectra are scaled teaching illustrations. Nothing is transmitted and no sound is played.</li><li>Works completely offline. Theme and hidden-mode settings stay in this browser.</li></ul><p>Some operators still call CQ the old way, right on the scope.</p><p class="small muted">Sources: RadioReference, NIFOG</p><p class="small muted">Free software under the GNU GPL v3.</p>');
 }
 
 /* Theme cycle: bright -> dark -> night -> dark -> bright. */
@@ -1050,8 +1084,6 @@ function applyTheme(){
  b.title='Switch to '+THEME_NAME[nx];
  b.setAttribute('aria-label','Theme: '+THEME_NAME[t]+'. Switch to '+THEME_NAME[nx]);
  $('metaTheme').setAttribute('content',THEME_META[t]);
- de.classList.toggle('field',!!settings.fieldMode);
- $('optField').checked=!!settings.fieldMode;
  $('optEnvelope').checked=!!settings.envelope;
  document.querySelectorAll('[data-night-color]').forEach(function(e){e.setAttribute('aria-pressed',String(e.dataset.nightColor===settings.nightColor));});
  refreshColors();dirty=true;
@@ -1067,7 +1099,6 @@ document.querySelectorAll('[data-night-color]').forEach(function(b){
    if(settings.theme!=='night')toast('Night vision color set to '+settings.nightColor+'. Use the theme button for night vision.');
  };
 });
-$('optField').onchange=function(){settings.fieldMode=this.checked;save();applyTheme();render(true);};
 $('optEnvelope').onchange=function(){settings.envelope=this.checked;save();render(true);};
 
 var VIEW_TITLE={play:'Radio Modulation Playground',help:'Help'};
@@ -1087,7 +1118,7 @@ $('btnHome').onclick=function(){show('play');};
 
 PRESETS.forEach(function(p){
  var b=document.createElement('button');b.type='button';b.dataset.freq=String(p[0]);
- b.innerHTML=esc(String(p[0]))+'<small>'+esc(p[1])+'</small>';
+ b.innerHTML='<span>'+esc(p[1])+'</span> <span class="presetFreq">'+esc(String(p[0]))+'</span>';
  b.setAttribute('aria-label',p[0]+' MHz, '+p[1]);
  b.onclick=function(){state.freq=p[0];sync();render(true);};
  $('presets').appendChild(b);
@@ -1138,7 +1169,7 @@ function sync(){
  $('tone').value=String(state.tone);$('toneOut').textContent=state.tone+' Hz';
  $('speed').value=String(state.speed);$('speedOut').textContent=state.speed+'×';
 
- var band=lookup(f);
+ var band=lookupWithPreset(f);
  $('bandName').textContent=band.name;$('bandRange').textContent=band.range;$('bandDetail').textContent=band.detail;
  var info=MODES[state.mode],facts=[];
  $('infoTitle').textContent=info.title;$('infoTag').textContent=info.tag;$('infoText').textContent=info.text;
@@ -1146,7 +1177,6 @@ function sync(){
  if(state.mode==='FM')facts=[['Deviation','±'+state.fm.toFixed(2)+' kHz'],['Audio tone',state.tone+' Hz'],['Carson estimate',(2*(state.fm+state.tone/1000)).toFixed(2)+' kHz']];
  if(state.mode==='AM')facts=[['Modulation depth',state.am+'%'],['Audio tone',state.tone+' Hz'],['Sideband span',(2*state.tone/1000).toFixed(2)+' kHz']];
  if(state.mode==='C4FM')facts=[['Symbol rate','4800 symbols/s'],['Data rate','9600 bps'],['Channel','12.5 kHz'],['Deviation','±0.6 / ±1.8 kHz']];
- if(state.mode==='CQPSK')facts=[['Symbol rate','4800 symbols/s'],['Data rate','9600 bps'],['Channel','12.5 kHz'],['Envelope','Varying']];
  if(state.mode==='P2'){
    facts=[['Symbol rate','6000 symbols/s'],['Total data rate','12 kbps'],['Channel','12.5 kHz'],['Per slot','6.25 kHz equivalent']];
    $('infoNote').textContent=state.dir==='out'?'Showing outbound H-DQPSK: the base station transmits both time slots, and the amplitude varies.':'Showing inbound H-CPM: this radio transmits a constant-envelope burst in slot 1. Slot 2 is blank here to show the other radio’s turn.';
@@ -1176,53 +1206,135 @@ $('btnResetHidden').onclick=function(){
  sync();render(true);toast('Hidden mode reset');
 };
 document.addEventListener('keydown',function(e){
+ if(e.target===wave&&(e.code==='Space'||e.key===' '))return;
  if(e.code==='Space'&&view==='play'&&!$('dlg').open&&!/^(BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY|A)$/.test(e.target.tagName)){
    e.preventDefault();$('btnPlay').click();
  }
 });
 
 /* ---------- Hidden CW mode: key CQ (-.-. --.-) on the waveform ---------- */
-var TARGET='-.-./--.-';
-var keySeq='',keyDown=null,keyLast=0,keyTimer=null;
+var RAW_TARGET='-.-.--.-';
+var DAH_MS=200, LETTER_MS=600, IDLE_MS=4000;
+var keySeq='',keyDown=null,keyLast=0,keyTimer=null,holdTimer=null,flashTimer=null;
+var scope=wave.parentElement, keyFlash=$('keyFlash');
+
+function cleanMorse(seq){return seq.replace(/\//g,'');}
 function showMorse(){
- var strip=$('morseStrip');
- strip.innerHTML=keySeq.split('').map(function(c){return '<i class="'+(c==='-'?'dah':c==='/'?'gap':'dit')+'"></i>';}).join('');
- strip.classList.toggle('show',keySeq.length>0);
+ var strip=$('morseStrip'), content='';
+ keySeq.split('').forEach(function(c){
+   content+='<i class="'+(c==='-'?'dah':c==='/'?'gap':'dit')+'"></i>';
+ });
+ if(keyDown){
+   if(keyDown.letter)content+='<i class="gap"></i>';
+   var long=performance.now()-keyDown.start>=DAH_MS;
+   content+='<i class="live '+(long?'dah':'dit')+'"></i>';
+ }
+ strip.innerHTML='<span class="keyingLabel">Keying</span>'+content;
+ strip.classList.toggle('show',keySeq.length>0||!!keyDown);
 }
 function clearMorse(){
- clearTimeout(keyTimer);keyTimer=null;keySeq='';keyDown=null;keyLast=0;showMorse();
+ clearTimeout(keyTimer);clearTimeout(holdTimer);clearTimeout(flashTimer);
+ keyTimer=null;holdTimer=null;flashTimer=null;
+ keySeq='';keyDown=null;keyLast=0;showMorse();
+ keyFlash.className='';
 }
 function unlockCW(){
+ clearMorse();
  settings.cwUnlocked=true;save();
  state.mode='CW';sync();render(true);
  toast('73 — you found the CW mode.');
 }
-wave.addEventListener('pointerdown',function(e){
- if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)||keyDown)return;
+function eventClock(e){
  var now=performance.now();
+ if(e&&typeof e.timeStamp==='number'&&e.timeStamp>0&&Math.abs(now-e.timeStamp)<1000)return e.timeStamp;
+ return now;
+}
+function startKey(id,now,x,y){
+ if(keyDown||view!=='play'||$('dlg').open)return;
  clearTimeout(keyTimer);
- if(keySeq&&now-keyLast>=3000){keySeq='';}
- keyDown={id:e.pointerId,start:now,gap:keySeq?now-keyLast:0};
- try{wave.setPointerCapture(e.pointerId);}catch(err){}
-});
-wave.addEventListener('pointerup',function(e){
- if(!keyDown||e.pointerId!==keyDown.id)return;
- var now=performance.now(),d=keyDown;keyDown=null;
- var symbol=now-d.start>250?'-':'.';
- var next=keySeq;
- if(next&&d.gap>=700)next+='/';
- next+=symbol;
- if(next===TARGET){clearMorse();unlockCW();return;}
- if(TARGET.indexOf(next)!==0){
-   // Start a fresh attempt with this press if it can begin a C.
-   next=symbol==='-'?'-':'';
+ var gap=keySeq?Math.max(0,now-keyLast):0;
+ if(keySeq&&gap>=IDLE_MS){keySeq='';gap=0;}
+ keyDown={id:id,start:now,letter:!!keySeq&&gap>=LETTER_MS};
+ var rect=scope.getBoundingClientRect();
+ keyFlash.style.left=(x==null?rect.width/2:x-rect.left)+'px';
+ keyFlash.style.top=(y==null?rect.height/2:y-rect.top)+'px';
+ clearTimeout(flashTimer);
+ keyFlash.className='';
+ void keyFlash.offsetWidth;
+ keyFlash.className='active';
+ showMorse();
+ clearTimeout(holdTimer);
+ holdTimer=setTimeout(function(){if(keyDown)showMorse();},DAH_MS);
+}
+function endKey(now){
+ if(!keyDown)return;
+ var d=keyDown;keyDown=null;
+ clearTimeout(holdTimer);
+ var symbol=Math.max(0,now-d.start)>=DAH_MS?'-':'.';
+ var next=keySeq+(keySeq&&d.letter?'/':'')+symbol;
+ var clean=cleanMorse(next);
+ // The CQ symbol sequence is distinctive, so allow an inexact pause between letters.
+ if(clean===RAW_TARGET||clean.slice(-RAW_TARGET.length)===RAW_TARGET){
+   unlockCW();return;
+ }
+ // Keep every visible tap, retaining only the eight symbols needed for CQ.
+ if(clean.length>RAW_TARGET.length){
+   var firstSymbol=clean.length-RAW_TARGET.length,count=0;
+   for(var j=0;j<next.length;j++){
+     if(next.charAt(j)!=='/'){
+       if(count===firstSymbol){next=next.slice(j);break;}
+       count++;
+     }
+   }
  }
  keySeq=next;keyLast=now;showMorse();
+ keyFlash.className='released';
+ clearTimeout(flashTimer);
+ flashTimer=setTimeout(function(){keyFlash.className='';},350);
  clearTimeout(keyTimer);
- keyTimer=setTimeout(clearMorse,3000);
+ keyTimer=setTimeout(clearMorse,IDLE_MS);
+}
+
+scope.addEventListener('pointerdown',function(e){
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.isPrimary===false)return;
+ e.preventDefault();
+ try{wave.focus({preventScroll:true});}catch(err){wave.focus();}
+ if(keyDown&&keyDown.id!=='space'&&keyDown.id!==e.pointerId)endKey(eventClock(e));
+ if(keyDown)return;
+ startKey(e.pointerId,eventClock(e),e.clientX,e.clientY);
+ try{scope.setPointerCapture(e.pointerId);}catch(err){}
 });
-wave.addEventListener('pointercancel',function(){clearMorse();});
-wave.addEventListener('contextmenu',function(e){e.preventDefault();});
+window.addEventListener('pointerup',function(e){
+ if(keyDown&&keyDown.id!=='space'&&e.pointerId===keyDown.id)endKey(eventClock(e));
+});
+window.addEventListener('pointercancel',function(e){
+ // Preserve the sequence if the browser interrupts a long press.
+ if(keyDown&&keyDown.id!=='space'&&e.pointerId===keyDown.id)endKey(eventClock(e));
+});
+scope.addEventListener('lostpointercapture',function(e){
+ if(keyDown&&keyDown.id!=='space'&&e.pointerId===keyDown.id)endKey(eventClock(e));
+});
+['contextmenu','selectstart','dragstart'].forEach(function(type){
+ scope.addEventListener(type,function(e){e.preventDefault();});
+});
+function isSpace(e){return e.code==='Space'||e.key===' ';}
+wave.addEventListener('keydown',function(e){
+ if(!isSpace(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+ e.preventDefault();e.stopPropagation();
+ if(e.repeat||keyDown)return;
+ startKey('space',eventClock(e),null,null);
+});
+window.addEventListener('keyup',function(e){
+ if(isSpace(e)&&keyDown&&keyDown.id==='space'){
+   e.preventDefault();endKey(eventClock(e));
+ }
+});
+wave.addEventListener('keyup',function(e){if(isSpace(e))e.preventDefault();});
+wave.addEventListener('blur',function(){
+ if(keyDown&&keyDown.id==='space')endKey(performance.now());
+});
+window.addEventListener('blur',function(){if(keyDown)endKey(performance.now());});
 
 /* ---------- Animation and sizing ---------- */
 function advance(dt){
@@ -1286,6 +1398,7 @@ window.RadioPlayground={
  refresh:function(){render(true);}
 };
 })();
+
 
 </script>
 </body>
